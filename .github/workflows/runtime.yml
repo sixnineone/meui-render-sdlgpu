@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   linux:
@@ -25,6 +26,23 @@ jobs:
         run: |
           set -o pipefail
           xvfb-run -a go test -count=1 -run 'TestOffscreenClear' -v ./... 2>&1 | tee runtime.log
+      - name: Publish diagnostics issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = '';
+            for (const f of ['install.log','runtime.log']) {
+              if (fs.existsSync(f)) log += `\n== ${f} ==\n` + fs.readFileSync(f, 'utf8');
+            }
+            if (!log) log = 'no log files';
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Linux runtime failure ${context.runId}`,
+              body: '```\n' + log.slice(-60000) + '\n```'
+            });
       - name: Save result
         if: always()
         run: |
