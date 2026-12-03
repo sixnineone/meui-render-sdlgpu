@@ -8,16 +8,17 @@ Current state:
 - creates a real SDL GPU device;
 - selects the native driver (Vulkan on Linux, Metal on macOS, D3D12 on Windows);
 - creates/claims windows;
-- acquires swapchains, clears them and submits real frames.
+- acquires swapchains, clears them and submits real frames;
+- creates `SDL_GPUShader` objects from the generated SPIR-V;
+- builds a graphics pipeline from `tri.vert/frag`, uploads a vertex buffer,
+  pushes uniforms and draws the triangle.
 
 Verified on Linux with SDL 3.4.20 + Vulkan (lavapipe): device creation and
 window clear/present pass.
 
 Not yet implemented:
 
-- shader compilation/loading into SDL_GPUShader;
-- vertex/index buffers;
-- the MeUI SDF/text/image pipelines;
+- the MeUI SDF/text/image pipelines and their texture arrays;
 - `graphics.Device` integration.
 
 The WGSL-generated artifacts in `meui-shaders` are the intended shader source.

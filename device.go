@@ -31,25 +31,42 @@ const (
 var (
 	lib uintptr
 
-	sdlCreateGPUDevice         func(formats uint32, debug bool, name uintptr) unsafe.Pointer
-	sdlDestroyGPUDevice        func(device unsafe.Pointer)
-	sdlCreateGPUShader         func(device unsafe.Pointer, info *shaderCreateInfo) unsafe.Pointer
-	sdlReleaseGPUShader        func(device, shader unsafe.Pointer)
-	sdlGetGPUDeviceDriver      func(device unsafe.Pointer) uintptr
-	sdlGetNumGPUDrivers        func() int32
-	sdlGetGPUDriver            func(index int32) uintptr
-	sdlGetError                func() uintptr
-	sdlInit                    func(flags uint32) bool
-	sdlCreateWindow            func(title uintptr, w, h int32, flags uint64) unsafe.Pointer
-	sdlDestroyWindow           func(win unsafe.Pointer)
-	sdlClaimWindowForGPUDevice func(device, window unsafe.Pointer) bool
-	sdlReleaseWindowFromGPU    func(device, window unsafe.Pointer)
-	sdlAcquireGPUCommandBuffer func(device unsafe.Pointer) unsafe.Pointer
-	sdlAcquireGPUSwapchain     func(cmd, window unsafe.Pointer, texture *unsafe.Pointer, w, h *uint32) bool
-	sdlBeginGPURenderPass      func(cmd unsafe.Pointer, targets *colorTarget, n uint32, depth unsafe.Pointer) unsafe.Pointer
-	sdlEndGPURenderPass        func(pass unsafe.Pointer)
-	sdlSubmitGPUCommandBuffer  func(cmd unsafe.Pointer) bool
-	sdlWaitForGPUIdle          func(device unsafe.Pointer) bool
+	sdlCreateGPUDevice            func(formats uint32, debug bool, name uintptr) unsafe.Pointer
+	sdlDestroyGPUDevice           func(device unsafe.Pointer)
+	sdlCreateGPUShader            func(device unsafe.Pointer, info *shaderCreateInfo) unsafe.Pointer
+	sdlReleaseGPUShader           func(device, shader unsafe.Pointer)
+	sdlCreateGraphicsPipeline     func(device unsafe.Pointer, info *graphicsPipelineInfo) unsafe.Pointer
+	sdlReleaseGraphicsPipeline    func(device, pipeline unsafe.Pointer)
+	sdlGetSwapchainFormat         func(device, window unsafe.Pointer) int32
+	sdlCreateGPUBuffer            func(device unsafe.Pointer, info *bufferCreateInfo) unsafe.Pointer
+	sdlReleaseGPUBuffer           func(device, buffer unsafe.Pointer)
+	sdlCreateGPUTransferBuffer    func(device unsafe.Pointer, info *transferBufferCreateInfo) unsafe.Pointer
+	sdlReleaseGPUTransferBuffer   func(device, buffer unsafe.Pointer)
+	sdlMapGPUTransferBuffer       func(device, transfer unsafe.Pointer, cycle bool) unsafe.Pointer
+	sdlUnmapGPUTransferBuffer     func(device, transfer unsafe.Pointer)
+	sdlBeginGPUCopyPass           func(cmd unsafe.Pointer) unsafe.Pointer
+	sdlEndGPUCopyPass             func(pass unsafe.Pointer)
+	sdlUploadToGPUBuffer          func(cmd unsafe.Pointer, src *transferBufferLocation, dst *bufferRegion, cycle bool)
+	sdlBindGPUVertexBuffers       func(pass unsafe.Pointer, first uint32, bindings *bufferBinding, count uint32)
+	sdlPushGPUVertexUniformData   func(cmd unsafe.Pointer, slot uint32, data unsafe.Pointer, size uint32)
+	sdlPushGPUFragmentUniformData func(cmd unsafe.Pointer, slot uint32, data unsafe.Pointer, size uint32)
+	sdlDrawGPUPrimitives          func(pass unsafe.Pointer, verts, instances, firstVertex, firstInstance uint32)
+	sdlBindGraphicsPipeline       func(pass, pipeline unsafe.Pointer)
+	sdlGetGPUDeviceDriver         func(device unsafe.Pointer) uintptr
+	sdlGetNumGPUDrivers           func() int32
+	sdlGetGPUDriver               func(index int32) uintptr
+	sdlGetError                   func() uintptr
+	sdlInit                       func(flags uint32) bool
+	sdlCreateWindow               func(title uintptr, w, h int32, flags uint64) unsafe.Pointer
+	sdlDestroyWindow              func(win unsafe.Pointer)
+	sdlClaimWindowForGPUDevice    func(device, window unsafe.Pointer) bool
+	sdlReleaseWindowFromGPU       func(device, window unsafe.Pointer)
+	sdlAcquireGPUCommandBuffer    func(device unsafe.Pointer) unsafe.Pointer
+	sdlAcquireGPUSwapchain        func(cmd, window unsafe.Pointer, texture *unsafe.Pointer, w, h *uint32) bool
+	sdlBeginGPURenderPass         func(cmd unsafe.Pointer, targets *colorTarget, n uint32, depth unsafe.Pointer) unsafe.Pointer
+	sdlEndGPURenderPass           func(pass unsafe.Pointer)
+	sdlSubmitGPUCommandBuffer     func(cmd unsafe.Pointer) bool
+	sdlWaitForGPUIdle             func(device unsafe.Pointer) bool
 )
 
 func load() error {
@@ -70,6 +87,23 @@ func load() error {
 	reg(&sdlDestroyGPUDevice, "SDL_DestroyGPUDevice")
 	reg(&sdlCreateGPUShader, "SDL_CreateGPUShader")
 	reg(&sdlReleaseGPUShader, "SDL_ReleaseGPUShader")
+	reg(&sdlCreateGraphicsPipeline, "SDL_CreateGPUGraphicsPipeline")
+	reg(&sdlReleaseGraphicsPipeline, "SDL_ReleaseGPUGraphicsPipeline")
+	reg(&sdlGetSwapchainFormat, "SDL_GetGPUSwapchainTextureFormat")
+	reg(&sdlCreateGPUBuffer, "SDL_CreateGPUBuffer")
+	reg(&sdlReleaseGPUBuffer, "SDL_ReleaseGPUBuffer")
+	reg(&sdlCreateGPUTransferBuffer, "SDL_CreateGPUTransferBuffer")
+	reg(&sdlReleaseGPUTransferBuffer, "SDL_ReleaseGPUTransferBuffer")
+	reg(&sdlMapGPUTransferBuffer, "SDL_MapGPUTransferBuffer")
+	reg(&sdlUnmapGPUTransferBuffer, "SDL_UnmapGPUTransferBuffer")
+	reg(&sdlBeginGPUCopyPass, "SDL_BeginGPUCopyPass")
+	reg(&sdlEndGPUCopyPass, "SDL_EndGPUCopyPass")
+	reg(&sdlUploadToGPUBuffer, "SDL_UploadToGPUBuffer")
+	reg(&sdlBindGPUVertexBuffers, "SDL_BindGPUVertexBuffers")
+	reg(&sdlPushGPUVertexUniformData, "SDL_PushGPUVertexUniformData")
+	reg(&sdlPushGPUFragmentUniformData, "SDL_PushGPUFragmentUniformData")
+	reg(&sdlDrawGPUPrimitives, "SDL_DrawGPUPrimitives")
+	reg(&sdlBindGraphicsPipeline, "SDL_BindGPUGraphicsPipeline")
 	reg(&sdlGetGPUDeviceDriver, "SDL_GetGPUDeviceDriver")
 	reg(&sdlGetNumGPUDrivers, "SDL_GetNumGPUDrivers")
 	reg(&sdlGetGPUDriver, "SDL_GetGPUDriver")
@@ -145,6 +179,189 @@ func (d *Device) ReleaseShader(s *Shader) {
 		sdlReleaseGPUShader(d.handle, s.handle)
 		s.handle = nil
 	}
+}
+
+// --- graphics pipeline ABI -------------------------------------------------
+
+type vertexBufferDescription struct {
+	slot             uint32
+	pitch            uint32
+	inputRate        int32
+	instanceStepRate uint32
+}
+
+type vertexAttribute struct {
+	location   uint32
+	bufferSlot uint32
+	format     int32
+	offset     uint32
+}
+
+type vertexInputState struct {
+	buffers       *vertexBufferDescription
+	numBuffers    uint32
+	attributes    *vertexAttribute
+	numAttributes uint32
+}
+
+type rasterizerState struct {
+	fillMode          int32
+	cullMode          int32
+	frontFace         int32
+	depthBiasConstant float32
+	depthBiasClamp    float32
+	depthBiasSlope    float32
+	enableDepthBias   uint8
+	enableDepthClip   uint8
+	pad1              uint8
+	pad2              uint8
+}
+
+type multisampleState struct {
+	sampleCount           int32
+	sampleMask            uint32
+	enableMask            uint8
+	enableAlphaToCoverage uint8
+	pad2                  uint8
+	pad3                  uint8
+}
+
+type stencilOpState struct {
+	failOp    int32
+	passOp    int32
+	depthFail int32
+	compareOp int32
+}
+
+type depthStencilState struct {
+	compareOp        int32
+	back             stencilOpState
+	front            stencilOpState
+	compareMask      uint8
+	writeMask        uint8
+	enableDepthTest  uint8
+	enableDepthWrite uint8
+	enableStencil    uint8
+	pad1             uint8
+	pad2             uint8
+	pad3             uint8
+}
+
+type blendState struct {
+	srcColor    int32
+	dstColor    int32
+	colorOp     int32
+	srcAlpha    int32
+	dstAlpha    int32
+	alphaOp     int32
+	colorWrite  uint32
+	enableBlend uint8
+	enableWrite uint8
+	pad1        uint8
+	pad2        uint8
+}
+
+type colorTargetDescription struct {
+	format int32
+	blend  blendState
+}
+
+type targetInfo struct {
+	targets     *colorTargetDescription
+	numTargets  uint32
+	depthFormat int32
+	hasDepth    uint8
+	pad1        uint8
+	pad2        uint8
+	pad3        uint8
+}
+
+type graphicsPipelineInfo struct {
+	vertexShader   unsafe.Pointer
+	fragmentShader unsafe.Pointer
+	vertexInput    vertexInputState
+	primitiveType  int32
+	rasterizer     rasterizerState
+	multisample    multisampleState
+	depthStencil   depthStencilState
+	target         targetInfo
+	props          uint32
+}
+
+// Pipeline is an SDL GPU graphics pipeline.
+type Pipeline struct{ handle unsafe.Pointer }
+
+// CreatePipeline builds a pipeline for the tri shader layout.
+func (d *Device) CreatePipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	if d == nil || d.handle == nil || vs == nil || fs == nil || window == nil {
+		return nil, errors.New("sdlgpu: invalid pipeline")
+	}
+	format := sdlGetSwapchainFormat(d.handle, window)
+	if format <= 0 {
+		return nil, fmt.Errorf("sdlgpu: unknown swapchain format: %s", errorString())
+	}
+	desc := vertexBufferDescription{slot: 0, pitch: 52, inputRate: 0}
+	attrs := []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},  // float2 pos
+		{location: 1, bufferSlot: 0, format: 11, offset: 8},  // float3 bary
+		{location: 2, bufferSlot: 0, format: 12, offset: 20}, // float4 color
+		{location: 3, bufferSlot: 0, format: 10, offset: 36}, // float2 clipMin
+		{location: 4, bufferSlot: 0, format: 10, offset: 44}, // float2 clipMax
+	}
+	colors := []colorTargetDescription{{format: format}}
+	info := graphicsPipelineInfo{
+		vertexShader:   vs.handle,
+		fragmentShader: fs.handle,
+		vertexInput: vertexInputState{
+			buffers: &desc, numBuffers: 1,
+			attributes: &attrs[0], numAttributes: uint32(len(attrs)),
+		},
+		primitiveType: 0,
+		rasterizer:    rasterizerState{fillMode: 0, cullMode: 0, frontFace: 0, enableDepthClip: 1},
+		multisample:   multisampleState{sampleCount: 0},
+		target:        targetInfo{targets: &colors[0], numTargets: 1},
+	}
+	h := sdlCreateGraphicsPipeline(d.handle, &info)
+	if h == nil {
+		return nil, fmt.Errorf("sdlgpu: create pipeline: %s", errorString())
+	}
+	return &Pipeline{handle: h}, nil
+}
+
+// Release destroys a pipeline.
+func (d *Device) ReleasePipeline(p *Pipeline) {
+	if d != nil && p != nil && p.handle != nil {
+		sdlReleaseGraphicsPipeline(d.handle, p.handle)
+		p.handle = nil
+	}
+}
+
+type bufferCreateInfo struct {
+	usage uint32
+	size  uint32
+	props uint32
+}
+
+type transferBufferCreateInfo struct {
+	usage uint32
+	size  uint32
+	props uint32
+}
+
+type transferBufferLocation struct {
+	transfer unsafe.Pointer
+	offset   uint32
+}
+
+type bufferRegion struct {
+	buffer unsafe.Pointer
+	offset uint32
+	size   uint32
+}
+
+type bufferBinding struct {
+	buffer unsafe.Pointer
+	offset uint32
 }
 
 // FColor is a linear RGBA colour.
@@ -327,4 +544,88 @@ func goString(p uintptr) string {
 		p++
 	}
 	return string(b)
+}
+
+// Buffer is a GPU vertex or uniform buffer.
+type Buffer struct{ handle unsafe.Pointer }
+
+// NewBuffer uploads bytes into a GPU buffer with the given usage flags.
+func (d *Device) NewBuffer(usage uint32, data []byte) (*Buffer, error) {
+	if d == nil || d.handle == nil || len(data) == 0 {
+		return nil, errors.New("sdlgpu: empty buffer")
+	}
+	info := bufferCreateInfo{usage: usage, size: uint32(len(data))}
+	b := sdlCreateGPUBuffer(d.handle, &info)
+	if b == nil {
+		return nil, fmt.Errorf("sdlgpu: create buffer: %s", errorString())
+	}
+	tinfo := transferBufferCreateInfo{usage: 0, size: uint32(len(data))} // UPLOAD
+	t := sdlCreateGPUTransferBuffer(d.handle, &tinfo)
+	if t == nil {
+		sdlReleaseGPUBuffer(d.handle, b)
+		return nil, fmt.Errorf("sdlgpu: create transfer: %s", errorString())
+	}
+	p := sdlMapGPUTransferBuffer(d.handle, t, false)
+	copy(unsafe.Slice((*byte)(p), len(data)), data)
+	sdlUnmapGPUTransferBuffer(d.handle, t)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return nil, fmt.Errorf("sdlgpu: upload command buffer: %s", errorString())
+	}
+	cp := sdlBeginGPUCopyPass(cmd)
+	if cp == nil {
+		return nil, fmt.Errorf("sdlgpu: copy pass: %s", errorString())
+	}
+	src := transferBufferLocation{transfer: t}
+	dst := bufferRegion{buffer: b, size: uint32(len(data))}
+	sdlUploadToGPUBuffer(cp, &src, &dst, false)
+	sdlEndGPUCopyPass(cp)
+	sdlSubmitGPUCommandBuffer(cmd)
+	sdlReleaseGPUTransferBuffer(d.handle, t)
+	return &Buffer{handle: b}, nil
+}
+
+// Release destroys a buffer.
+func (d *Device) ReleaseBuffer(b *Buffer) {
+	if d != nil && b != nil && b.handle != nil {
+		sdlReleaseGPUBuffer(d.handle, b.handle)
+		b.handle = nil
+	}
+}
+
+// DrawTriangle presents a single triangle using the tri shader. It is the
+// first end-to-end shader/pipeline/vertex/uniform draw.
+func (d *Device) DrawTriangle(window unsafe.Pointer, p *Pipeline, vb *Buffer, uniform []float32) error {
+	if d == nil || p == nil || vb == nil || len(uniform) == 0 || window == nil {
+		return errors.New("sdlgpu: invalid draw state")
+	}
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var tex unsafe.Pointer
+	var w, h uint32
+	if !sdlAcquireGPUSwapchain(cmd, window, &tex, &w, &h) || tex == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	target := colorTarget{texture: tex, loadOp: 0, storeOp: 0, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: pass")
+	}
+	sdlBindGraphicsPipeline(pass, p.handle)
+	vbnd := bufferBinding{buffer: vb.handle}
+	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
+	// SDL_GPU uses push uniforms, not bound uniform buffers. The WGSL UBO is
+	// still declared in set 2; slot 0 is pushed for each stage.
+	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&uniform[0]), uint32(len(uniform)*4))
+	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&uniform[0]), uint32(len(uniform)*4))
+	sdlDrawGPUPrimitives(pass, 3, 1, 0, 0)
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	return nil
 }

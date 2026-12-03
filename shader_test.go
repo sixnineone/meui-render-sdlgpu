@@ -2,6 +2,7 @@ package sdlgpu
 
 import (
 	"testing"
+	"unsafe"
 
 	"github.com/sixnineone/meui-shaders"
 )
@@ -34,5 +35,94 @@ func TestCreateShader(t *testing.T) {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
 		d.ReleaseShader(s)
+	}
+}
+
+func TestCreatePipeline(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan, driver=%s", d.Driver())
+	}
+	win := d.CreateWindow("pipeline-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	vcode, _ := shaders.Read("spirv", "tri.vert.spv")
+	fcode, _ := shaders.Read("spirv", "tri.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreatePipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.ReleasePipeline(p)
+}
+
+func TestDrawTriangle(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan")
+	}
+	win := d.CreateWindow("triangle-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	vcode, _ := shaders.Read("spirv", "tri.vert.spv")
+	fcode, _ := shaders.Read("spirv", "tri.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreatePipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleasePipeline(p)
+
+	verts := []float32{
+		160, 40, 1, 0, 0, 1, 0, 0, 1, 0, 0, 320, 240,
+		40, 200, 0, 1, 0, 0, 1, 0, 1, 0, 0, 320, 240,
+		280, 200, 0, 0, 1, 0, 0, 1, 1, 0, 0, 320, 240,
+	}
+	vb, err := d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&verts[0])), len(verts)*4))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseBuffer(vb)
+	ubo := []float32{320, 240, 0, 0}
+	if err := d.DrawTriangle(win, p, vb, ubo); err != nil {
+		t.Fatal(err)
 	}
 }
