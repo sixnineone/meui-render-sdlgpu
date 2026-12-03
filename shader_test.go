@@ -166,3 +166,43 @@ func TestDrawRect(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestDrawSDFRect(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan")
+	}
+	defer d.Close()
+	win := d.CreateWindow("sdf-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	vcode, _ := shaders.Read("spirv", "sdf.vert.spv")
+	fcode, _ := shaders.Read("spirv", "sdf_simple.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreateSDFPipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleasePipeline(p)
+	if err := d.DrawSDFRect(win, p, 24, 160, 120, 200, 120, [4]float32{0.9, 0.4, 0.2, 1}); err != nil {
+		t.Fatal(err)
+	}
+}

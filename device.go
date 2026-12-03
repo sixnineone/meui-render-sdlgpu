@@ -682,3 +682,87 @@ func (d *Device) DrawRect(window unsafe.Pointer, p *Pipeline, x, y, w, h float32
 	}
 	return nil
 }
+
+// CreateSDFPipeline builds the 16-attribute SDF pipeline. It is paired with the
+// simplified solid SDF fragment (no textures or clip loop).
+func (d *Device) CreateSDFPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	attrs := []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},
+		{location: 1, bufferSlot: 0, format: 10, offset: 8},
+		{location: 2, bufferSlot: 0, format: 10, offset: 16},
+		{location: 3, bufferSlot: 0, format: 9, offset: 24},
+		{location: 4, bufferSlot: 0, format: 9, offset: 28},
+		{location: 5, bufferSlot: 0, format: 9, offset: 32},
+		{location: 6, bufferSlot: 0, format: 12, offset: 36},
+		{location: 7, bufferSlot: 0, format: 10, offset: 52},
+		{location: 8, bufferSlot: 0, format: 10, offset: 60},
+		{location: 9, bufferSlot: 0, format: 10, offset: 68},
+		{location: 10, bufferSlot: 0, format: 9, offset: 76},
+		{location: 11, bufferSlot: 0, format: 9, offset: 80},
+		{location: 12, bufferSlot: 0, format: 9, offset: 84},
+		{location: 13, bufferSlot: 0, format: 10, offset: 88},
+		{location: 14, bufferSlot: 0, format: 12, offset: 96},
+		{location: 15, bufferSlot: 0, format: 12, offset: 112},
+	}
+	return d.createPipeline(vs, fs, window, attrs, 128)
+}
+
+// DrawSDFRect presents one solid rounded rectangle through the simplified SDF
+// shader.
+func (d *Device) DrawSDFRect(window unsafe.Pointer, p *Pipeline, radius, x, y, w, h float32, color [4]float32) error {
+	if d == nil || p == nil || window == nil {
+		return errors.New("sdlgpu: invalid sdf state")
+	}
+	hw, hh := w/2, h/2
+	verts := make([]float32, 0, 6*32)
+	put := func(lx, ly float32) {
+		verts = append(verts,
+			x+lx*hw, y+ly*hh, lx, ly, hw, hh,
+			radius, 0, 0,
+			color[0], color[1], color[2], color[3],
+			0, 0, float32(w), float32(h),
+			0, 0, 0, 0, 1,
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		)
+	}
+	put(-1, -1)
+	put(1, -1)
+	put(1, 1)
+	put(-1, -1)
+	put(1, 1)
+	put(-1, 1)
+	vb, err := d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&verts[0])), len(verts)*4))
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseBuffer(vb)
+
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var swap unsafe.Pointer
+	var sw, sh uint32
+	if !sdlAcquireGPUSwapchain(cmd, window, &swap, &sw, &sh) || swap == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	target := colorTarget{texture: swap, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: pass")
+	}
+	sdlBindGraphicsPipeline(pass, p.handle)
+	vbnd := bufferBinding{buffer: vb.handle}
+	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
+	u := make([]float32, 100)
+	u[0], u[1] = float32(sw), float32(sh)
+	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+	sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	return nil
+}
