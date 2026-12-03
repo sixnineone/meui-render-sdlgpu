@@ -10,9 +10,9 @@ Current state:
 - creates/claims windows;
 - acquires swapchains, clears them and submits real frames;
 - creates `SDL_GPUShader` objects from the generated SPIR-V;
-- builds graphics pipelines from `tri`, `rect` and simplified `sdf`, uploads
-  vertex buffers, pushes uniforms and draws triangles, rectangles and rounded
-  SDF rectangles.
+- builds pipelines for `tri`, `rect`, simplified `sdf` and `text`;
+- uploads vertex buffers, binds sampler/texture pairs and pushes uniforms;
+- draws triangles, rectangles, rounded SDF rectangles and textured quads.
 
 Verified on Linux with SDL 3.4.20 + Vulkan (lavapipe): device creation and
 window clear/present pass.

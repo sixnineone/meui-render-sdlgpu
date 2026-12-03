@@ -50,6 +50,11 @@ var (
 	sdlBindGPUVertexBuffers       func(pass unsafe.Pointer, first uint32, bindings *bufferBinding, count uint32)
 	sdlPushGPUVertexUniformData   func(cmd unsafe.Pointer, slot uint32, data unsafe.Pointer, size uint32)
 	sdlPushGPUFragmentUniformData func(cmd unsafe.Pointer, slot uint32, data unsafe.Pointer, size uint32)
+	sdlCreateGPUTexture           func(device unsafe.Pointer, info *textureCreateInfo) unsafe.Pointer
+	sdlReleaseGPUTexture          func(device, texture unsafe.Pointer)
+	sdlCreateGPUSampler           func(device unsafe.Pointer, info *samplerCreateInfo) unsafe.Pointer
+	sdlReleaseGPUSampler          func(device, sampler unsafe.Pointer)
+	sdlBindGPUFragmentSamplers    func(pass unsafe.Pointer, first uint32, bindings *textureSamplerBinding, count uint32)
 	sdlDrawGPUPrimitives          func(pass unsafe.Pointer, verts, instances, firstVertex, firstInstance uint32)
 	sdlBindGraphicsPipeline       func(pass, pipeline unsafe.Pointer)
 	sdlGetGPUDeviceDriver         func(device unsafe.Pointer) uintptr
@@ -102,6 +107,11 @@ func load() error {
 	reg(&sdlBindGPUVertexBuffers, "SDL_BindGPUVertexBuffers")
 	reg(&sdlPushGPUVertexUniformData, "SDL_PushGPUVertexUniformData")
 	reg(&sdlPushGPUFragmentUniformData, "SDL_PushGPUFragmentUniformData")
+	reg(&sdlCreateGPUTexture, "SDL_CreateGPUTexture")
+	reg(&sdlReleaseGPUTexture, "SDL_ReleaseGPUTexture")
+	reg(&sdlCreateGPUSampler, "SDL_CreateGPUSampler")
+	reg(&sdlReleaseGPUSampler, "SDL_ReleaseGPUSampler")
+	reg(&sdlBindGPUFragmentSamplers, "SDL_BindGPUFragmentSamplers")
 	reg(&sdlDrawGPUPrimitives, "SDL_DrawGPUPrimitives")
 	reg(&sdlBindGraphicsPipeline, "SDL_BindGPUGraphicsPipeline")
 	reg(&sdlGetGPUDeviceDriver, "SDL_GetGPUDeviceDriver")
@@ -152,6 +162,11 @@ type Shader struct{ handle unsafe.Pointer }
 // CreateShader uploads one stage. The caller owns the code slice for the call;
 // SDL copies it into the backend shader object.
 func (d *Device) CreateShader(stage int, format uint32, entry string, code []byte, uniformBuffers uint32) (*Shader, error) {
+	return d.CreateShaderWithSamplers(stage, format, entry, code, 0, uniformBuffers)
+}
+
+// CreateShaderWithSamplers is CreateShader with an explicit sampler count.
+func (d *Device) CreateShaderWithSamplers(stage int, format uint32, entry string, code []byte, samplers, uniformBuffers uint32) (*Shader, error) {
 	if d == nil || d.handle == nil || len(code) == 0 {
 		return nil, errors.New("sdlgpu: invalid shader")
 	}
@@ -162,6 +177,7 @@ func (d *Device) CreateShader(stage int, format uint32, entry string, code []byt
 		entrypoint:        (*byte)(unsafe.Pointer(ce)),
 		format:            format,
 		stage:             uint32(stage),
+		numSamplers:       samplers,
 		numUniformBuffers: uniformBuffers,
 	}
 	h := sdlCreateGPUShader(d.handle, &info)
@@ -374,6 +390,45 @@ type bufferBinding struct {
 	buffer unsafe.Pointer
 	offset uint32
 }
+
+type textureCreateInfo struct {
+	type_       int32
+	format      int32
+	usage       uint32
+	width       uint32
+	height      uint32
+	layerCount  uint32
+	numLevels   uint32
+	sampleCount int32
+	props       uint32
+}
+
+type samplerCreateInfo struct {
+	minFilter        int32
+	magFilter        int32
+	mipmapMode       int32
+	addressU         int32
+	addressV         int32
+	addressW         int32
+	mipLODBias       float32
+	maxAnisotropy    float32
+	compareOp        int32
+	minLOD           float32
+	maxLOD           float32
+	enableAnisotropy uint8
+	enableCompare    uint8
+	pad1             uint8
+	pad2             uint8
+	props            uint32
+}
+
+type textureSamplerBinding struct {
+	texture unsafe.Pointer
+	sampler unsafe.Pointer
+}
+
+type Texture struct{ handle unsafe.Pointer }
+type Sampler struct{ handle unsafe.Pointer }
 
 // FColor is a linear RGBA colour.
 type FColor struct{ R, G, B, A float32 }
@@ -759,6 +814,109 @@ func (d *Device) DrawSDFRect(window unsafe.Pointer, p *Pipeline, radius, x, y, w
 	u := make([]float32, 100)
 	u[0], u[1] = float32(sw), float32(sh)
 	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+	sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	return nil
+}
+
+// CreateTexture2D creates an uninitialised sampled 2D texture.
+func (d *Device) CreateTexture2D(w, h uint32) (*Texture, error) {
+	if d == nil || d.handle == nil || w == 0 || h == 0 {
+		return nil, errors.New("sdlgpu: invalid texture")
+	}
+	info := textureCreateInfo{type_: 0, format: 4, usage: 1, width: w, height: h, layerCount: 1, numLevels: 1}
+	hnd := sdlCreateGPUTexture(d.handle, &info)
+	if hnd == nil {
+		return nil, fmt.Errorf("sdlgpu: create texture: %s", errorString())
+	}
+	return &Texture{handle: hnd}, nil
+}
+
+func (d *Device) ReleaseTexture(t *Texture) {
+	if d != nil && t != nil && t.handle != nil {
+		sdlReleaseGPUTexture(d.handle, t.handle)
+		t.handle = nil
+	}
+}
+
+// CreateNearestSampler creates a clamp-to-edge nearest sampler.
+func (d *Device) CreateNearestSampler() (*Sampler, error) {
+	if d == nil || d.handle == nil {
+		return nil, errors.New("sdlgpu: invalid device")
+	}
+	info := samplerCreateInfo{addressU: 2, addressV: 2, addressW: 2, maxAnisotropy: 1, maxLOD: 32}
+	h := sdlCreateGPUSampler(d.handle, &info)
+	if h == nil {
+		return nil, fmt.Errorf("sdlgpu: create sampler: %s", errorString())
+	}
+	return &Sampler{handle: h}, nil
+}
+
+func (d *Device) ReleaseSampler(s *Sampler) {
+	if d != nil && s != nil && s.handle != nil {
+		sdlReleaseGPUSampler(d.handle, s.handle)
+		s.handle = nil
+	}
+}
+
+// CreateTextPipeline builds the glyph atlas pipeline (5 vertex attributes).
+func (d *Device) CreateTextPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	attrs := []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},
+		{location: 1, bufferSlot: 0, format: 10, offset: 8},
+		{location: 2, bufferSlot: 0, format: 12, offset: 16},
+		{location: 3, bufferSlot: 0, format: 10, offset: 32},
+		{location: 4, bufferSlot: 0, format: 10, offset: 40},
+	}
+	return d.createPipeline(vs, fs, window, attrs, 48)
+}
+
+// DrawTextQuad presents one textured quad through the text shader. With a
+// dummy atlas this validates the sampler path; real glyph uploads come next.
+func (d *Device) DrawTextQuad(window unsafe.Pointer, p *Pipeline, tex *Texture, samp *Sampler, x, y, w, h float32, color [4]float32) error {
+	if d == nil || p == nil || tex == nil || samp == nil || window == nil {
+		return errors.New("sdlgpu: invalid text state")
+	}
+	verts := []float32{
+		x, y, 0, 0, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+		x + w, y, 1, 0, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+		x + w, y + h, 1, 1, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+		x, y, 0, 0, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+		x + w, y + h, 1, 1, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+		x, y + h, 0, 1, color[0], color[1], color[2], color[3], 0, 0, float32(w), float32(h),
+	}
+	vb, err := d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&verts[0])), len(verts)*4))
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseBuffer(vb)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var swap unsafe.Pointer
+	var sw, sh uint32
+	if !sdlAcquireGPUSwapchain(cmd, window, &swap, &sw, &sh) || swap == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	target := colorTarget{texture: swap, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: pass")
+	}
+	sdlBindGraphicsPipeline(pass, p.handle)
+	vbnd := bufferBinding{buffer: vb.handle}
+	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
+	binding := textureSamplerBinding{texture: tex.handle, sampler: samp.handle}
+	sdlBindGPUFragmentSamplers(pass, 0, &binding, 1)
+	u := []float32{float32(sw), float32(sh), 0, 0}
+	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
 	sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
 	sdlEndGPURenderPass(pass)
 	if !sdlSubmitGPUCommandBuffer(cmd) {

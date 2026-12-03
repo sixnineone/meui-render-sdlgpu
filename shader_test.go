@@ -206,3 +206,53 @@ func TestDrawSDFRect(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestDrawTextQuad(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan")
+	}
+	defer d.Close()
+	win := d.CreateWindow("text-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	tex, err := d.CreateTexture2D(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseTexture(tex)
+	samp, err := d.CreateNearestSampler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseSampler(samp)
+	vcode, _ := shaders.Read("spirv", "text.vert.spv")
+	fcode, _ := shaders.Read("spirv", "text.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShaderWithSamplers(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreateTextPipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleasePipeline(p)
+	if err := d.DrawTextQuad(win, p, tex, samp, 120, 100, 80, 24, [4]float32{1, 1, 1, 1}); err != nil {
+		t.Fatal(err)
+	}
+}
