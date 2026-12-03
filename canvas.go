@@ -1,0 +1,595 @@
+package sdlgpu
+
+import (
+	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"unsafe"
+
+	"github.com/golang/freetype/truetype"
+	"github.com/sixnineone/meui-shaders"
+	"github.com/sixnineone/meui/graphics"
+	"golang.org/x/image/font"
+	"golang.org/x/image/math/fixed"
+)
+
+// Renderer adapts the SDL GPU pipelines to graphics.Device. Draw calls are
+// recorded into a frame and submitted together by Present.
+type Renderer struct {
+	d      *Device
+	window unsafe.Pointer
+	width  float32
+	height float32
+
+	rectP, sdfP, textP *Pipeline
+	rectVS, rectFS     *Shader
+	sdfVS, sdfFS       *Shader
+	textVS, textFS     *Shader
+	sampler            *Sampler
+
+	clear [4]float32
+	cmds  []frameCmd
+
+	m         graphics.Matrix
+	clip      graphics.Rect
+	hasClip   bool
+	saveStack []savedState
+	clipDepth int
+}
+
+type savedState struct {
+	m       graphics.Matrix
+	clip    graphics.Rect
+	hasClip bool
+	depth   int
+}
+
+type cmdKind uint8
+
+const (
+	cmdRect cmdKind = iota
+	cmdSDF
+	cmdTex
+)
+
+type frameCmd struct {
+	kind   cmdKind
+	x, y   float32
+	w, h   float32
+	radius float32
+	color  [4]float32
+	tex    *Texture
+}
+
+// NewRenderer creates the device, claims the window and builds the three
+// pipelines used by the Canvas adapter.
+func NewRenderer(window unsafe.Pointer, width, height int) (*Renderer, error) {
+	if window == nil {
+		return nil, errors.New("sdlgpu: nil window")
+	}
+	d, err := New(false)
+	if err != nil {
+		return nil, err
+	}
+	if err := d.Claim(window); err != nil {
+		d.Close()
+		return nil, err
+	}
+	return NewRendererForDevice(d, window, width, height)
+}
+
+// NewRendererForDevice builds a renderer against an already-claimed device and
+// window. The caller owns the device lifetime.
+func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (*Renderer, error) {
+	r := &Renderer{d: d, window: window, width: float32(width), height: float32(height), m: graphics.NewMatrix(), clear: [4]float32{0, 0, 0, 1}}
+	load := func(name string) ([]byte, error) { return shaders.Read("spirv", name) }
+	rv, err := load("rect.vert.spv")
+	if err != nil {
+		return nil, err
+	}
+	rf, err := load("rect.frag.spv")
+	if err != nil {
+		return nil, err
+	}
+	sv, err := load("sdf.vert.spv")
+	if err != nil {
+		return nil, err
+	}
+	sf, err := load("sdf_simple.frag.spv")
+	if err != nil {
+		return nil, err
+	}
+	tv, err := load("text.vert.spv")
+	if err != nil {
+		return nil, err
+	}
+	tf, err := load("text.frag.spv")
+	if err != nil {
+		return nil, err
+	}
+	if r.rectVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", rv, 1); err != nil {
+		return nil, err
+	}
+	if r.rectFS, err = d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", rf, 1); err != nil {
+		return nil, err
+	}
+	if r.sdfVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", sv, 1); err != nil {
+		return nil, err
+	}
+	if r.sdfFS, err = d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", sf, 0); err != nil {
+		return nil, err
+	}
+	if r.textVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", tv, 1); err != nil {
+		return nil, err
+	}
+	if r.textFS, err = d.CreateShaderWithSamplers(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", tf, 1, 1); err != nil {
+		return nil, err
+	}
+	if r.rectP, err = d.CreateRectPipeline(r.rectVS, r.rectFS, window); err != nil {
+		return nil, err
+	}
+	if r.sdfP, err = d.CreateSDFPipeline(r.sdfVS, r.sdfFS, window); err != nil {
+		return nil, err
+	}
+	if r.textP, err = d.CreateTextPipeline(r.textVS, r.textFS, window); err != nil {
+		return nil, err
+	}
+	if r.sampler, err = d.CreateNearestSampler(); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+func (r *Renderer) Close() {
+	if r == nil {
+		return
+	}
+	if r.d != nil {
+		if r.rectP != nil {
+			r.d.ReleasePipeline(r.rectP)
+		}
+		if r.sdfP != nil {
+			r.d.ReleasePipeline(r.sdfP)
+		}
+		if r.textP != nil {
+			r.d.ReleasePipeline(r.textP)
+		}
+		if r.rectVS != nil {
+			r.d.ReleaseShader(r.rectVS)
+		}
+		if r.rectFS != nil {
+			r.d.ReleaseShader(r.rectFS)
+		}
+		if r.sdfVS != nil {
+			r.d.ReleaseShader(r.sdfVS)
+		}
+		if r.sdfFS != nil {
+			r.d.ReleaseShader(r.sdfFS)
+		}
+		if r.textVS != nil {
+			r.d.ReleaseShader(r.textVS)
+		}
+		if r.textFS != nil {
+			r.d.ReleaseShader(r.textFS)
+		}
+		if r.sampler != nil {
+			r.d.ReleaseSampler(r.sampler)
+		}
+		r.d.ReleaseWindow(r.window)
+		r.d.Close()
+	}
+}
+
+func (r *Renderer) Width() float32  { return r.width }
+func (r *Renderer) Height() float32 { return r.height }
+
+func (r *Renderer) Clear(col uint32) {
+	r.clear = colorToRGBA(graphics.Color(col), 1)
+	r.cmds = r.cmds[:0]
+}
+func (r *Renderer) ClearWithViewport(col uint32, x, y, w, h int32) { r.Clear(col) }
+
+func (r *Renderer) Save() int {
+	r.saveStack = append(r.saveStack, savedState{m: r.m, clip: r.clip, hasClip: r.hasClip, depth: r.clipDepth})
+	r.clipDepth++
+	return len(r.saveStack)
+}
+func (r *Renderer) Restore() {
+	if len(r.saveStack) == 0 {
+		return
+	}
+	s := r.saveStack[len(r.saveStack)-1]
+	r.saveStack = r.saveStack[:len(r.saveStack)-1]
+	r.m, r.clip, r.hasClip, r.clipDepth = s.m, s.clip, s.hasClip, s.depth
+}
+func (r *Renderer) RestoreToCount(n int) {
+	for len(r.saveStack) > n {
+		r.Restore()
+	}
+}
+func (r *Renderer) Translate(dx, dy float32) {
+	r.m[2] += r.m[0]*dx + r.m[1]*dy
+	r.m[5] += r.m[3]*dx + r.m[4]*dy
+}
+func (r *Renderer) Scale(sx, sy float32) {
+	r.m[0] *= sx
+	r.m[1] *= sy
+	r.m[3] *= sx
+	r.m[4] *= sy
+}
+func (r *Renderer) Rotate(deg float32)         {}
+func (r *Renderer) Skew(kx, ky float32)        {}
+func (r *Renderer) GetMatrix() graphics.Matrix { return r.m }
+
+func (r *Renderer) transformPt(x, y float32) (float32, float32) {
+	return r.m[0]*x + r.m[1]*y + r.m[2], r.m[3]*x + r.m[4]*y + r.m[5]
+}
+func (r *Renderer) TransformRect(x, y, w, h float32) (float32, float32, float32, float32) {
+	x0, y0 := r.transformPt(x, y)
+	x1, y1 := r.transformPt(x+w, y+h)
+	if x1 < x0 {
+		x0, x1 = x1, x0
+	}
+	if y1 < y0 {
+		y0, y1 = y1, y0
+	}
+	return x0, y0, x1 - x0, y1 - y0
+}
+func (r *Renderer) ClipRect(rect graphics.Rect) {
+	x, y, w, h := r.TransformRect(rect.X, rect.Y, rect.Width, rect.Height)
+	c := graphics.Rect{X: x, Y: y, Width: w, Height: h}
+	if !r.hasClip {
+		r.clip, r.hasClip = c, true
+		return
+	}
+	r.clip = intersect(r.clip, c)
+}
+func (r *Renderer) ClipPath(path *graphics.Path) bool { return false }
+func (r *Renderer) ResetClip()                        { r.hasClip = false }
+func (r *Renderer) ClipDepth() int                    { return r.clipDepth }
+func (r *Renderer) ClipBounds() graphics.Rect {
+	if r.hasClip {
+		return r.clip
+	}
+	return graphics.Rect{Width: r.width, Height: r.height}
+}
+func (r *Renderer) IsClipEmpty() bool { return r.hasClip && (r.clip.Width <= 0 || r.clip.Height <= 0) }
+func (r *Renderer) QuickRejectRect(rect graphics.Rect) bool {
+	x, y, w, h := r.TransformRect(rect.X, rect.Y, rect.Width, rect.Height)
+	if r.hasClip {
+		return !graphics.Rect{X: x, Y: y, Width: w, Height: h}.Intersects(r.clip)
+	}
+	return x+w < 0 || y+h < 0 || x > r.width || y > r.height
+}
+
+func (r *Renderer) addRect(x, y, w, h float32, p *graphics.Paint) {
+	if w <= 0 || h <= 0 {
+		return
+	}
+	x, y, w, h = r.TransformRect(x, y, w, h)
+	if p != nil && p.Style() != 0 && p.StrokeWidth() > 0 {
+		sw := p.StrokeWidth()
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: sw, color: paintRGBA(p)})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y + h - sw, w: w, h: sw, color: paintRGBA(p)})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: sw, h: h, color: paintRGBA(p)})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x + w - sw, y: y, w: sw, h: h, color: paintRGBA(p)})
+		return
+	}
+	r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: h, color: paintRGBA(p)})
+}
+
+func (r *Renderer) addSDF(x, y, w, h, radius float32, p *graphics.Paint) {
+	if w <= 0 || h <= 0 {
+		return
+	}
+	x, y, w, h = r.TransformRect(x, y, w, h)
+	r.cmds = append(r.cmds, frameCmd{kind: cmdSDF, x: x, y: y, w: w, h: h, radius: radius, color: paintRGBA(p)})
+}
+
+func (r *Renderer) DrawRect(x, y, w, h float32, p *graphics.Paint) { r.addRect(x, y, w, h, p) }
+func (r *Renderer) DrawRoundedRect(rect graphics.Rect, rx, ry float32, p *graphics.Paint) {
+	radius := rx
+	if ry < radius {
+		radius = ry
+	}
+	r.addSDF(rect.X, rect.Y, rect.Width, rect.Height, radius, p)
+}
+func (r *Renderer) DrawCircle(cx, cy, rad float32, p *graphics.Paint) {
+	r.addSDF(cx-rad, cy-rad, rad*2, rad*2, rad, p)
+}
+func (r *Renderer) DrawOval(x, y, w, h float32, p *graphics.Paint) {
+	rad := w / 2
+	if h/2 < rad {
+		rad = h / 2
+	}
+	r.addSDF(x, y, w, h, rad, p)
+}
+func (r *Renderer) DrawArc(x, y, w, h, start, sweep float32, p *graphics.Paint) {
+	r.DrawOval(x, y, w, h, p)
+}
+func (r *Renderer) DrawLine(x1, y1, x2, y2 float32, p *graphics.Paint) {
+	sw := float32(1)
+	if p != nil && p.StrokeWidth() > 0 {
+		sw = p.StrokeWidth()
+	}
+	if x1 == x2 {
+		r.addRect(x1-sw/2, minf(y1, y2), sw, absf(y2-y1), p)
+		return
+	}
+	if y1 == y2 {
+		r.addRect(minf(x1, x2), y1-sw/2, absf(x2-x1), sw, p)
+		return
+	}
+	// Non-axis lines use their bounding box until path rendering lands.
+	r.addRect(minf(x1, x2), minf(y1, y2), absf(x2-x1), absf(y2-y1), p)
+}
+func (r *Renderer) DrawDashedLine(x1, y1, x2, y2 float32, dash []float32, phase float32, p *graphics.Paint) {
+	r.DrawLine(x1, y1, x2, y2, p)
+}
+func (r *Renderer) DrawPath(path *graphics.Path, p *graphics.Paint) {}
+func (r *Renderer) DrawImage(img *graphics.Image, rect graphics.Rect, p *graphics.Paint) {
+	if img == nil || img.Width() <= 0 || img.Height() <= 0 {
+		return
+	}
+	tex, err := r.imageTexture(img)
+	if err != nil {
+		return
+	}
+	x, y, w, h := r.TransformRect(rect.X, rect.Y, rect.Width, rect.Height)
+	r.cmds = append(r.cmds, frameCmd{kind: cmdTex, x: x, y: y, w: w, h: h, tex: tex, color: [4]float32{1, 1, 1, 1}})
+}
+func (r *Renderer) DrawText(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
+	r.drawText(text, x, y, f, p)
+}
+func (r *Renderer) DrawSimpleString(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
+	r.drawText(text, x, y, f, p)
+}
+func (r *Renderer) DropShadow(rect graphics.Rect, p *graphics.Paint, dx, dy, radius float32) {
+	c := paintRGBA(p)
+	c[3] *= 0.35
+	r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: rect.X + dx, y: rect.Y + dy, w: rect.Width, h: rect.Height, color: c})
+}
+func (r *Renderer) RenderOffscreen(width, height int, draw func(*graphics.Canvas)) (*graphics.Image, error) {
+	return nil, errors.New("sdlgpu: offscreen rendering not implemented")
+}
+
+func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
+	if text == "" || f == nil || f.Font() == nil {
+		return
+	}
+	tex, tw, th, err := r.textTexture(text, f, paintRGBA(p))
+	if err != nil {
+		return
+	}
+	r.cmds = append(r.cmds, frameCmd{kind: cmdTex, x: x, y: y, w: float32(tw), h: float32(th), tex: tex, color: [4]float32{1, 1, 1, 1}})
+}
+
+func (r *Renderer) textTexture(text string, f graphics.Font, col [4]float32) (*Texture, int, int, error) {
+	face := truetype.NewFace(f.Font(), &truetype.Options{Size: float64(f.Size()) * 1.25})
+	defer face.Close()
+	adv := font.MeasureString(face, text)
+	met := face.Metrics()
+	w := int(adv.Ceil()) + 2
+	h := int((met.Ascent + met.Descent).Ceil()) + 2
+	if w <= 2 || h <= 2 {
+		return nil, 0, 0, errors.New("sdlgpu: empty text")
+	}
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	fd := font.Drawer{Dst: img, Src: image.NewUniform(color.White), Face: face, Dot: fixed.P(1, 1+met.Ascent.Ceil())}
+	fd.DrawString(text)
+	tex, err := r.d.CreateTexture2D(uint32(w), uint32(h))
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	if err := r.d.UploadRGBA(tex, img.Pix); err != nil {
+		r.d.ReleaseTexture(tex)
+		return nil, 0, 0, err
+	}
+	return tex, w, h, nil
+}
+
+func (r *Renderer) imageTexture(img *graphics.Image) (*Texture, error) {
+	w, h := int(img.Width()), int(img.Height())
+	rgba := make([]byte, w*h*4)
+	pix := img.Pixels()
+	for yy := 0; yy < h; yy++ {
+		row := (h - 1 - yy) * w
+		for xx := 0; xx < w; xx++ {
+			c := pix[row+xx]
+			i := (yy*w + xx) * 4
+			rgba[i] = byte(c >> 16)
+			rgba[i+1] = byte(c >> 8)
+			rgba[i+2] = byte(c)
+			rgba[i+3] = byte(c >> 24)
+		}
+	}
+	tex, err := r.d.CreateTexture2D(uint32(w), uint32(h))
+	if err != nil {
+		return nil, err
+	}
+	if err := r.d.UploadRGBA(tex, rgba); err != nil {
+		r.d.ReleaseTexture(tex)
+		return nil, err
+	}
+	return tex, nil
+}
+
+// Present submits the recorded frame.
+func (r *Renderer) Present() error {
+	cmd := sdlAcquireGPUCommandBuffer(r.d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var swap unsafe.Pointer
+	var sw, sh uint32
+	if !sdlAcquireGPUSwapchain(cmd, r.window, &swap, &sw, &sh) || swap == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	r.width, r.height = float32(sw), float32(sh)
+	target := colorTarget{texture: swap, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{r.clear[0], r.clear[1], r.clear[2], r.clear[3]}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: render pass")
+	}
+	var cur cmdKind = 255
+	for i := range r.cmds {
+		c := &r.cmds[i]
+		if c.kind != cur {
+			switch c.kind {
+			case cmdRect:
+				sdlBindGraphicsPipeline(pass, r.rectP.handle)
+			case cmdSDF:
+				sdlBindGraphicsPipeline(pass, r.sdfP.handle)
+			case cmdTex:
+				sdlBindGraphicsPipeline(pass, r.textP.handle)
+			}
+			cur = c.kind
+		}
+		clip := r.ClipBounds()
+		setScissor(pass, clip)
+		var vb *Buffer
+		var err error
+		switch c.kind {
+		case cmdRect:
+			vb, err = r.rectVertices(c)
+			if err == nil {
+				u := []float32{c.x, c.y, c.w, c.h, float32(sw), float32(sh), 0, 0}
+				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+				fu := []float32{c.color[0], c.color[1], c.color[2], c.color[3], c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, 0, 0}
+				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
+			}
+		case cmdSDF:
+			vb, err = r.sdfVertices(c, float32(sw), float32(sh))
+			if err == nil {
+				u := make([]float32, 100)
+				u[0], u[1] = float32(sw), float32(sh)
+				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+			}
+		case cmdTex:
+			vb, err = r.texVertices(c)
+			if err == nil {
+				b := textureSamplerBinding{texture: c.tex.handle, sampler: r.sampler.handle}
+				sdlBindGPUFragmentSamplers(pass, 0, &b, 1)
+				u := []float32{float32(sw), float32(sh), 0, 0}
+				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+			}
+		}
+		if err != nil {
+			continue
+		}
+		bb := bufferBinding{buffer: vb.handle}
+		sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
+		sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+	}
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	// Keep resource lifetime simple for this first adapter.
+	if sdlWaitForGPUIdle != nil {
+		sdlWaitForGPUIdle(r.d.handle)
+	}
+	for i := range r.cmds {
+		if r.cmds[i].tex != nil {
+			r.d.ReleaseTexture(r.cmds[i].tex)
+		}
+	}
+	r.cmds = r.cmds[:0]
+	return nil
+}
+
+func (r *Renderer) rectVertices(c *frameCmd) (*Buffer, error) {
+	q := []float32{-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5}
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&q[0])), len(q)*4))
+}
+
+func (r *Renderer) sdfVertices(c *frameCmd, sw, sh float32) (*Buffer, error) {
+	hw, hh := c.w/2, c.h/2
+	v := make([]float32, 0, 6*32)
+	put := func(lx, ly float32) {
+		v = append(v, c.x+lx*hw, c.y+ly*hh, lx, ly, hw, hh, c.radius, 0, 0,
+			c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+			0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+	}
+	put(-1, -1)
+	put(1, -1)
+	put(1, 1)
+	put(-1, -1)
+	put(1, 1)
+	put(-1, 1)
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&v[0])), len(v)*4))
+}
+
+func (r *Renderer) texVertices(c *frameCmd) (*Buffer, error) {
+	q := []float32{
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x + c.w, c.y, 1, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x, c.y + c.h, 0, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+	}
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&q[0])), len(q)*4))
+}
+
+func setScissor(pass unsafe.Pointer, clip graphics.Rect) {
+	if sdlSetGPUScissor == nil {
+		return
+	}
+	x := int32(clip.X)
+	y := int32(clip.Y)
+	w := int32(clip.Width)
+	h := int32(clip.Height)
+	if w < 0 {
+		w = 0
+	}
+	if h < 0 {
+		h = 0
+	}
+	sdlSetGPUScissor(pass, x, y, w, h)
+}
+
+func colorToRGBA(c graphics.Color, alpha float32) [4]float32 {
+	return [4]float32{float32(uint8(c>>24)) / 255, float32(uint8(c>>16)) / 255, float32(uint8(c>>8)) / 255, float32(uint8(c)) / 255 * alpha}
+}
+func paintRGBA(p *graphics.Paint) [4]float32 {
+	if p == nil {
+		return [4]float32{1, 1, 1, 1}
+	}
+	a := float32(1)
+	if p.GlobalAlpha() >= 0 {
+		a = p.GlobalAlpha()
+	}
+	return colorToRGBA(p.Color(), a)
+}
+func intersect(a, b graphics.Rect) graphics.Rect {
+	x := maxf(a.X, b.X)
+	y := maxf(a.Y, b.Y)
+	x2 := minf(a.X+a.Width, b.X+b.Width)
+	y2 := minf(a.Y+a.Height, b.Y+b.Height)
+	return graphics.Rect{X: x, Y: y, Width: maxf(0, x2-x), Height: maxf(0, y2-y)}
+}
+func minf(a, b float32) float32 {
+	if a < b {
+		return a
+	}
+	return b
+}
+func maxf(a, b float32) float32 {
+	if a > b {
+		return a
+	}
+	return b
+}
+func absf(a float32) float32 {
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
+var _ graphics.Device = (*Renderer)(nil)

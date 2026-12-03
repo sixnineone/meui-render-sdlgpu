@@ -62,6 +62,7 @@ var (
 	sdlReleaseGPUSampler          func(device, sampler unsafe.Pointer)
 	sdlBindGPUFragmentSamplers    func(pass unsafe.Pointer, first uint32, bindings *textureSamplerBinding, count uint32)
 	sdlUploadToGPUTexture         func(pass unsafe.Pointer, src *textureTransferInfo, dst *textureRegion, cycle bool)
+	sdlSetGPUScissor              func(pass unsafe.Pointer, x, y, w, h int32)
 	sdlDrawGPUPrimitives          func(pass unsafe.Pointer, verts, instances, firstVertex, firstInstance uint32)
 	sdlBindGraphicsPipeline       func(pass, pipeline unsafe.Pointer)
 	sdlGetGPUDeviceDriver         func(device unsafe.Pointer) uintptr
@@ -120,6 +121,7 @@ func load() error {
 	reg(&sdlReleaseGPUSampler, "SDL_ReleaseGPUSampler")
 	reg(&sdlBindGPUFragmentSamplers, "SDL_BindGPUFragmentSamplers")
 	reg(&sdlUploadToGPUTexture, "SDL_UploadToGPUTexture")
+	reg(&sdlSetGPUScissor, "SDL_SetGPUScissor")
 	reg(&sdlDrawGPUPrimitives, "SDL_DrawGPUPrimitives")
 	reg(&sdlBindGraphicsPipeline, "SDL_BindGPUGraphicsPipeline")
 	reg(&sdlGetGPUDeviceDriver, "SDL_GetGPUDeviceDriver")

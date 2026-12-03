@@ -3,7 +3,13 @@
 SDL3 GPU backend for MeUI. Uses SDL's native GPU abstraction, so the same
 device code targets Vulkan, Metal and Direct3D 12.
 
-Current state:
+## Canvas renderer
+
+`NewRenderer` / `NewRendererForDevice` implement `graphics.Device`. Draw calls
+are recorded into a frame and submitted by `Present`; `cmd/canvas-demo` drives a
+real MeUI Canvas (rounded panels, circles and text) through Vulkan.
+
+## Current state:
 
 - creates a real SDL GPU device;
 - selects the native driver (Vulkan on Linux, Metal on macOS, D3D12 on Windows);
