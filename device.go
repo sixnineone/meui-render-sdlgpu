@@ -293,14 +293,6 @@ type Pipeline struct{ handle unsafe.Pointer }
 
 // CreatePipeline builds a pipeline for the tri shader layout.
 func (d *Device) CreatePipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
-	if d == nil || d.handle == nil || vs == nil || fs == nil || window == nil {
-		return nil, errors.New("sdlgpu: invalid pipeline")
-	}
-	format := sdlGetSwapchainFormat(d.handle, window)
-	if format <= 0 {
-		return nil, fmt.Errorf("sdlgpu: unknown swapchain format: %s", errorString())
-	}
-	desc := vertexBufferDescription{slot: 0, pitch: 52, inputRate: 0}
 	attrs := []vertexAttribute{
 		{location: 0, bufferSlot: 0, format: 10, offset: 0},  // float2 pos
 		{location: 1, bufferSlot: 0, format: 11, offset: 8},  // float3 bary
@@ -308,6 +300,18 @@ func (d *Device) CreatePipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipelin
 		{location: 3, bufferSlot: 0, format: 10, offset: 36}, // float2 clipMin
 		{location: 4, bufferSlot: 0, format: 10, offset: 44}, // float2 clipMax
 	}
+	return d.createPipeline(vs, fs, window, attrs, 52)
+}
+
+func (d *Device) createPipeline(vs, fs *Shader, window unsafe.Pointer, attrs []vertexAttribute, pitch uint32) (*Pipeline, error) {
+	if d == nil || d.handle == nil || vs == nil || fs == nil || window == nil {
+		return nil, errors.New("sdlgpu: invalid pipeline")
+	}
+	format := sdlGetSwapchainFormat(d.handle, window)
+	if format <= 0 {
+		return nil, fmt.Errorf("sdlgpu: unknown swapchain format: %s", errorString())
+	}
+	desc := vertexBufferDescription{slot: 0, pitch: pitch, inputRate: 0}
 	colors := []colorTargetDescription{{format: format}}
 	info := graphicsPipelineInfo{
 		vertexShader:   vs.handle,
