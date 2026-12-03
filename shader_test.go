@@ -126,3 +126,43 @@ func TestDrawTriangle(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestDrawRect(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan")
+	}
+	defer d.Close()
+	win := d.CreateWindow("rect-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	vcode, _ := shaders.Read("spirv", "rect.vert.spv")
+	fcode, _ := shaders.Read("spirv", "rect.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreateRectPipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleasePipeline(p)
+	if err := d.DrawRect(win, p, 160, 120, 200, 120, [4]float32{0.2, 0.6, 0.9, 1}); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -303,6 +303,13 @@ func (d *Device) CreatePipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipelin
 	return d.createPipeline(vs, fs, window, attrs, 52)
 }
 
+// CreateRectPipeline builds a pipeline for rect.vert/frag: one float2 vertex.
+func (d *Device) CreateRectPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	return d.createPipeline(vs, fs, window, []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},
+	}, 8)
+}
+
 func (d *Device) createPipeline(vs, fs *Shader, window unsafe.Pointer, attrs []vertexAttribute, pitch uint32) (*Pipeline, error) {
 	if d == nil || d.handle == nil || vs == nil || fs == nil || window == nil {
 		return nil, errors.New("sdlgpu: invalid pipeline")
@@ -627,6 +634,48 @@ func (d *Device) DrawTriangle(window unsafe.Pointer, p *Pipeline, vb *Buffer, un
 	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&uniform[0]), uint32(len(uniform)*4))
 	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&uniform[0]), uint32(len(uniform)*4))
 	sdlDrawGPUPrimitives(pass, 3, 1, 0, 0)
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	return nil
+}
+
+// DrawRect presents a solid rectangle with the rect pipeline.
+func (d *Device) DrawRect(window unsafe.Pointer, p *Pipeline, x, y, w, h float32, color [4]float32) error {
+	if d == nil || p == nil || window == nil {
+		return errors.New("sdlgpu: invalid rect state")
+	}
+	quad := []float32{-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5}
+	vb, err := d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&quad[0])), len(quad)*4))
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseBuffer(vb)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var tex unsafe.Pointer
+	var sw, sh uint32
+	if !sdlAcquireGPUSwapchain(cmd, window, &tex, &sw, &sh) || tex == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	target := colorTarget{texture: tex, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: pass")
+	}
+	sdlBindGraphicsPipeline(pass, p.handle)
+	vbnd := bufferBinding{buffer: vb.handle}
+	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
+	vu := []float32{x, y, w, h, float32(sw), float32(sh), 0, 0}
+	fu := []float32{color[0], color[1], color[2], color[3], color[0], color[1], color[2], color[3], 0, 0, 0, 0}
+	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&vu[0]), uint32(len(vu)*4))
+	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
+	sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
 	sdlEndGPURenderPass(pass)
 	if !sdlSubmitGPUCommandBuffer(cmd) {
 		return fmt.Errorf("sdlgpu: submit: %s", errorString())
