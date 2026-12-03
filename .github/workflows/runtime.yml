@@ -18,6 +18,8 @@ jobs:
           go-version: '1.25.x'
       - name: Install SDL3 and Vulkan
         run: |
+          set -o pipefail
+          exec > >(tee install.log) 2>&1
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libwayland-dev libdecor-0-dev libvulkan1 mesa-vulkan-drivers xvfb
           git clone --depth 1 --branch release-3.4.2 https://github.com/libsdl-org/SDL.git sdl-src
@@ -32,8 +34,10 @@ jobs:
         if: always()
         run: |
           git config user.name CI; git config user.email ci@localhost
-          { echo "status=${{ job.status }}"; cat runtime.log; } > ci-linux.txt
-          git add -f ci-linux.txt; git commit -m "ci: linux runtime result [skip ci]" || true
+          { echo "status=${{ job.status }}"; cat install.log 2>/dev/null; cat runtime.log 2>/dev/null; } > ci-linux.txt
+          git add -f ci-linux.txt
+          git commit -m "ci: linux runtime result [skip ci]" || true
+          git pull --rebase origin main || true
           git push origin HEAD:main || true
 
   macos:
@@ -44,7 +48,9 @@ jobs:
         with:
           go-version: '1.25.x'
       - name: Install SDL3
-        run: brew install sdl3
+        run: |
+          set -o pipefail
+          brew install sdl3 2>&1 | tee install.log
       - name: Offscreen GPU test
         run: |
           set -o pipefail
@@ -53,8 +59,10 @@ jobs:
         if: always()
         run: |
           git config user.name CI; git config user.email ci@localhost
-          { echo "status=${{ job.status }}"; cat runtime.log; } > ci-macos.txt
-          git add -f ci-macos.txt; git commit -m "ci: macos runtime result [skip ci]" || true
+          { echo "status=${{ job.status }}"; cat install.log 2>/dev/null; cat runtime.log 2>/dev/null; } > ci-macos.txt
+          git add -f ci-macos.txt
+          git commit -m "ci: macos runtime result [skip ci]" || true
+          git pull --rebase origin main || true
           git push origin HEAD:main || true
 
   windows:
@@ -85,4 +93,5 @@ jobs:
           git add -f ci-windows.txt
           git commit -m "ci: windows runtime result [skip ci]"
           if ($LASTEXITCODE -ne 0) { exit 0 }
+          git pull --rebase origin main
           git push origin HEAD:main
