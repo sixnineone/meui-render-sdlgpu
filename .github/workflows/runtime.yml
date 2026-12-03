@@ -19,16 +19,11 @@ jobs:
       - name: Install SDL3 and Vulkan
         run: |
           set -o pipefail
-          exec > >(tee install.log) 2>&1
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libwayland-dev libdecor-0-dev libvulkan1 mesa-vulkan-drivers xvfb
-          git clone --depth 1 --branch release-3.4.2 https://github.com/libsdl-org/SDL.git sdl-src
-          cmake -S sdl-src -B sdl-build -G Ninja -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF -DCMAKE_BUILD_TYPE=Release
-          cmake --build sdl-build
+          sudo apt-get update 2>&1 | tee install.log
+          sudo apt-get install -y libsdl3-dev libvulkan1 mesa-vulkan-drivers xvfb 2>&1 | tee -a install.log
       - name: Offscreen GPU test
         run: |
           set -o pipefail
-          export LD_LIBRARY_PATH="$PWD/sdl-build"
           xvfb-run -a go test -count=1 -run 'TestOffscreenClear' -v ./... 2>&1 | tee runtime.log
       - name: Save result
         if: always()
