@@ -33,6 +33,8 @@ var (
 
 	sdlCreateGPUDevice         func(formats uint32, debug bool, name uintptr) unsafe.Pointer
 	sdlDestroyGPUDevice        func(device unsafe.Pointer)
+	sdlCreateGPUShader         func(device unsafe.Pointer, info *shaderCreateInfo) unsafe.Pointer
+	sdlReleaseGPUShader        func(device, shader unsafe.Pointer)
 	sdlGetGPUDeviceDriver      func(device unsafe.Pointer) uintptr
 	sdlGetNumGPUDrivers        func() int32
 	sdlGetGPUDriver            func(index int32) uintptr
@@ -66,6 +68,8 @@ func load() error {
 	}
 	reg(&sdlCreateGPUDevice, "SDL_CreateGPUDevice")
 	reg(&sdlDestroyGPUDevice, "SDL_DestroyGPUDevice")
+	reg(&sdlCreateGPUShader, "SDL_CreateGPUShader")
+	reg(&sdlReleaseGPUShader, "SDL_ReleaseGPUShader")
 	reg(&sdlGetGPUDeviceDriver, "SDL_GetGPUDeviceDriver")
 	reg(&sdlGetNumGPUDrivers, "SDL_GetNumGPUDrivers")
 	reg(&sdlGetGPUDriver, "SDL_GetGPUDriver")
@@ -85,6 +89,62 @@ func load() error {
 		return errors.New("sdlgpu: SDL3 build has no GPU API")
 	}
 	return nil
+}
+
+// shaderCreateInfo mirrors SDL_GPUShaderCreateInfo.
+type shaderCreateInfo struct {
+	codeSize           uintptr
+	code               *byte
+	entrypoint         *byte
+	format             uint32
+	stage              uint32
+	numSamplers        uint32
+	numStorageTextures uint32
+	numStorageBuffers  uint32
+	numUniformBuffers  uint32
+	props              uint32
+}
+
+// Shader stage/format constants from SDL_gpu.h.
+const (
+	shaderStageVertex      = 0
+	shaderStageFragment    = 1
+	shaderFormatSPIRVValue = 1 << 1
+)
+
+// Shader is an SDL GPU shader object.
+type Shader struct{ handle unsafe.Pointer }
+
+// CreateShader uploads one stage. The caller owns the code slice for the call;
+// SDL copies it into the backend shader object.
+func (d *Device) CreateShader(stage int, format uint32, entry string, code []byte, uniformBuffers uint32) (*Shader, error) {
+	if d == nil || d.handle == nil || len(code) == 0 {
+		return nil, errors.New("sdlgpu: invalid shader")
+	}
+	ce, keepE := cString(entry)
+	info := shaderCreateInfo{
+		codeSize:          uintptr(len(code)),
+		code:              &code[0],
+		entrypoint:        (*byte)(unsafe.Pointer(ce)),
+		format:            format,
+		stage:             uint32(stage),
+		numUniformBuffers: uniformBuffers,
+	}
+	h := sdlCreateGPUShader(d.handle, &info)
+	keepAlive(code)
+	keepAlive(keepE)
+	if h == nil {
+		return nil, fmt.Errorf("sdlgpu: create shader: %s", errorString())
+	}
+	return &Shader{handle: h}, nil
+}
+
+// Release destroys a shader.
+func (d *Device) ReleaseShader(s *Shader) {
+	if d != nil && s != nil && s.handle != nil {
+		sdlReleaseGPUShader(d.handle, s.handle)
+		s.handle = nil
+	}
 }
 
 // FColor is a linear RGBA colour.
