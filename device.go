@@ -55,6 +55,7 @@ var (
 	sdlCreateGPUSampler           func(device unsafe.Pointer, info *samplerCreateInfo) unsafe.Pointer
 	sdlReleaseGPUSampler          func(device, sampler unsafe.Pointer)
 	sdlBindGPUFragmentSamplers    func(pass unsafe.Pointer, first uint32, bindings *textureSamplerBinding, count uint32)
+	sdlUploadToGPUTexture         func(pass unsafe.Pointer, src *textureTransferInfo, dst *textureRegion, cycle bool)
 	sdlDrawGPUPrimitives          func(pass unsafe.Pointer, verts, instances, firstVertex, firstInstance uint32)
 	sdlBindGraphicsPipeline       func(pass, pipeline unsafe.Pointer)
 	sdlGetGPUDeviceDriver         func(device unsafe.Pointer) uintptr
@@ -112,6 +113,7 @@ func load() error {
 	reg(&sdlCreateGPUSampler, "SDL_CreateGPUSampler")
 	reg(&sdlReleaseGPUSampler, "SDL_ReleaseGPUSampler")
 	reg(&sdlBindGPUFragmentSamplers, "SDL_BindGPUFragmentSamplers")
+	reg(&sdlUploadToGPUTexture, "SDL_UploadToGPUTexture")
 	reg(&sdlDrawGPUPrimitives, "SDL_DrawGPUPrimitives")
 	reg(&sdlBindGraphicsPipeline, "SDL_BindGPUGraphicsPipeline")
 	reg(&sdlGetGPUDeviceDriver, "SDL_GetGPUDeviceDriver")
@@ -427,7 +429,25 @@ type textureSamplerBinding struct {
 	sampler unsafe.Pointer
 }
 
-type Texture struct{ handle unsafe.Pointer }
+type Texture struct {
+	handle        unsafe.Pointer
+	width, height uint32
+}
+
+type textureTransferInfo struct {
+	transfer     unsafe.Pointer
+	offset       uint32
+	pixelsPerRow uint32
+	padding      uint32
+}
+
+type textureRegion struct {
+	texture unsafe.Pointer
+	mip     uint32
+	layer   uint32
+	x, y, z uint32
+	w, h, d uint32
+}
 type Sampler struct{ handle unsafe.Pointer }
 
 // FColor is a linear RGBA colour.
@@ -832,7 +852,32 @@ func (d *Device) CreateTexture2D(w, h uint32) (*Texture, error) {
 	if hnd == nil {
 		return nil, fmt.Errorf("sdlgpu: create texture: %s", errorString())
 	}
-	return &Texture{handle: hnd}, nil
+	return &Texture{handle: hnd, width: w, height: h}, nil
+}
+
+// UploadRGBA uploads tightly packed RGBA8 pixels into a 2D texture.
+func (d *Device) UploadRGBA(t *Texture, pixels []byte) error {
+	if d == nil || t == nil || t.handle == nil || len(pixels) < int(t.width*t.height*4) {
+		return errors.New("sdlgpu: invalid texture upload")
+	}
+	tb := sdlCreateGPUTransferBuffer(d.handle, &transferBufferCreateInfo{usage: 0, size: uint32(len(pixels))})
+	if tb == nil {
+		return fmt.Errorf("sdlgpu: transfer: %s", errorString())
+	}
+	defer sdlReleaseGPUTransferBuffer(d.handle, tb)
+	p := sdlMapGPUTransferBuffer(d.handle, tb, false)
+	copy(unsafe.Slice((*byte)(p), len(pixels)), pixels)
+	sdlUnmapGPUTransferBuffer(d.handle, tb)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	cp := sdlBeginGPUCopyPass(cmd)
+	src := textureTransferInfo{transfer: tb, pixelsPerRow: t.width}
+	dst := textureRegion{texture: t.handle, w: t.width, h: t.height, d: 1}
+	sdlUploadToGPUTexture(cp, &src, &dst, false)
+	sdlEndGPUCopyPass(cp)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: upload submit: %s", errorString())
+	}
+	return nil
 }
 
 func (d *Device) ReleaseTexture(t *Texture) {

@@ -256,3 +256,20 @@ func TestDrawTextQuad(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestUploadTexture(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	tx, err := d.CreateTexture2D(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseTexture(tx)
+	pix := []byte{255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255}
+	if err := d.UploadRGBA(tx, pix); err != nil {
+		t.Fatal(err)
+	}
+}
