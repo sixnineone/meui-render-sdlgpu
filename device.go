@@ -18,6 +18,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/golang/freetype/truetype"
 	sdl "github.com/sixnineone/meui-sdl"
+	"github.com/sixnineone/meui-shaders"
 	"github.com/sixnineone/meui/graphics"
 	"golang.org/x/image/font"
 	"golang.org/x/image/math/fixed"
@@ -1066,4 +1067,42 @@ func (d *Device) drawTextureQuad(window unsafe.Pointer, p *Pipeline, tex *Textur
 		return fmt.Errorf("sdlgpu: submit: %s", errorString())
 	}
 	return nil
+}
+
+// ShaderTarget reports the shader directory and SDL shader format for the
+// native driver. It is how callers pick MSL, DXIL or SPIR-V without a platform
+// build tag.
+func (d *Device) ShaderTarget() (dir string, format uint32) {
+	if d == nil {
+		return "spirv", shaderFormatSPIRVValue
+	}
+	switch d.driver {
+	case "metal":
+		return "msl", shaderFormatMSL
+	case "d3d12":
+		return "dxil", shaderFormatDXIL
+	default:
+		return "spirv", shaderFormatSPIRVValue
+	}
+}
+
+// CreateShaderFromLibrary reads one stage from meui-shaders for the native
+// driver and creates the SDL shader. Entry points are vs_main/fs_main.
+func (d *Device) CreateShaderFromLibrary(stage int, base string, samplers, uniforms uint32) (*Shader, error) {
+	dir, format := d.ShaderTarget()
+	ext := ".spv"
+	if dir == "msl" {
+		ext = ".metal"
+	} else if dir == "dxil" {
+		ext = ".dxil"
+	}
+	code, err := shaders.Read(dir, base+ext)
+	if err != nil {
+		return nil, err
+	}
+	entry := "vs_main"
+	if stage == shaderStageFragment {
+		entry = "fs_main"
+	}
+	return d.CreateShaderWithSamplers(stage, format, entry, code, samplers, uniforms)
 }

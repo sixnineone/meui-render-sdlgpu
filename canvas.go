@@ -8,7 +8,6 @@ import (
 	"unsafe"
 
 	"github.com/golang/freetype/truetype"
-	"github.com/sixnineone/meui-shaders"
 	"github.com/sixnineone/meui/graphics"
 	"golang.org/x/image/font"
 	"golang.org/x/image/math/fixed"
@@ -83,47 +82,24 @@ func NewRenderer(window unsafe.Pointer, width, height int) (*Renderer, error) {
 // window. The caller owns the device lifetime.
 func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (*Renderer, error) {
 	r := &Renderer{d: d, window: window, width: float32(width), height: float32(height), m: graphics.NewMatrix(), clear: [4]float32{0, 0, 0, 1}}
-	load := func(name string) ([]byte, error) { return shaders.Read("spirv", name) }
-	rv, err := load("rect.vert.spv")
-	if err != nil {
+	_ = d
+	var err error
+	if r.rectVS, err = d.CreateShaderFromLibrary(shaderStageVertex, "rect.vert", 0, 1); err != nil {
 		return nil, err
 	}
-	rf, err := load("rect.frag.spv")
-	if err != nil {
+	if r.rectFS, err = d.CreateShaderFromLibrary(shaderStageFragment, "rect.frag", 0, 1); err != nil {
 		return nil, err
 	}
-	sv, err := load("sdf.vert.spv")
-	if err != nil {
+	if r.sdfVS, err = d.CreateShaderFromLibrary(shaderStageVertex, "sdf.vert", 0, 1); err != nil {
 		return nil, err
 	}
-	sf, err := load("sdf_simple.frag.spv")
-	if err != nil {
+	if r.sdfFS, err = d.CreateShaderFromLibrary(shaderStageFragment, "sdf_simple.frag", 0, 1); err != nil {
 		return nil, err
 	}
-	tv, err := load("text.vert.spv")
-	if err != nil {
+	if r.textVS, err = d.CreateShaderFromLibrary(shaderStageVertex, "text.vert", 0, 1); err != nil {
 		return nil, err
 	}
-	tf, err := load("text.frag.spv")
-	if err != nil {
-		return nil, err
-	}
-	if r.rectVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", rv, 1); err != nil {
-		return nil, err
-	}
-	if r.rectFS, err = d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", rf, 1); err != nil {
-		return nil, err
-	}
-	if r.sdfVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", sv, 1); err != nil {
-		return nil, err
-	}
-	if r.sdfFS, err = d.CreateShader(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", sf, 0); err != nil {
-		return nil, err
-	}
-	if r.textVS, err = d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", tv, 1); err != nil {
-		return nil, err
-	}
-	if r.textFS, err = d.CreateShaderWithSamplers(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", tf, 1, 1); err != nil {
+	if r.textFS, err = d.CreateShaderFromLibrary(shaderStageFragment, "text.frag", 1, 1); err != nil {
 		return nil, err
 	}
 	if r.rectP, err = d.CreateRectPipeline(r.rectVS, r.rectFS, window); err != nil {

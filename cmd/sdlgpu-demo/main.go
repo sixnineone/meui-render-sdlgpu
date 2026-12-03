@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/sixnineone/meui-render-sdlgpu"
-	"github.com/sixnineone/meui-shaders"
 )
 
 func main() {
@@ -31,20 +30,12 @@ func main() {
 	}
 	defer d.ReleaseWindow(win)
 
-	vsCode, err := shaders.Read("spirv", "rect.vert.spv")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fsCode, err := shaders.Read("spirv", "rect.frag.spv")
-	if err != nil {
-		log.Fatal(err)
-	}
-	vs, err := d.CreateShader(0, 1<<1, "vs_main", vsCode, 1)
+	vs, err := d.CreateShaderFromLibrary(0, "rect.vert", 0, 1)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer d.ReleaseShader(vs)
-	fs, err := d.CreateShader(1, 1<<1, "fs_main", fsCode, 1)
+	fs, err := d.CreateShaderFromLibrary(1, "rect.frag", 0, 1)
 	if err != nil {
 		log.Fatal(err)
 	}
