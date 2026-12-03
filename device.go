@@ -10,11 +10,17 @@ package sdlgpu
 import (
 	"errors"
 	"fmt"
+	"image"
+	"image/color"
 	"runtime"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+	"github.com/golang/freetype/truetype"
 	sdl "github.com/sixnineone/meui-sdl"
+	"github.com/sixnineone/meui/graphics"
+	"golang.org/x/image/font"
+	"golang.org/x/image/math/fixed"
 )
 
 const (
@@ -938,6 +944,96 @@ func (d *Device) DrawTextQuad(window unsafe.Pointer, p *Pipeline, tex *Texture, 
 		return err
 	}
 	defer d.ReleaseBuffer(vb)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())
+	}
+	var swap unsafe.Pointer
+	var sw, sh uint32
+	if !sdlAcquireGPUSwapchain(cmd, window, &swap, &sw, &sh) || swap == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
+	}
+	target := colorTarget{texture: swap, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		return errors.New("sdlgpu: pass")
+	}
+	sdlBindGraphicsPipeline(pass, p.handle)
+	vbnd := bufferBinding{buffer: vb.handle}
+	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
+	binding := textureSamplerBinding{texture: tex.handle, sampler: samp.handle}
+	sdlBindGPUFragmentSamplers(pass, 0, &binding, 1)
+	u := []float32{float32(sw), float32(sh), 0, 0}
+	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+	sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	return nil
+}
+
+// DrawString rasterises a string with the core graphics font, uploads the
+// result as an RGBA texture and draws it through the text pipeline. This is the
+// CPU-rasterised path used until a shared glyph atlas lands.
+func (d *Device) DrawString(window unsafe.Pointer, p *Pipeline, x, y float32, text string, f graphics.Font, col graphics.Color) error {
+	if d == nil || p == nil || window == nil || text == "" || f == nil || f.Font() == nil {
+		return errors.New("sdlgpu: invalid text")
+	}
+	face := truetype.NewFace(f.Font(), &truetype.Options{Size: float64(f.Size()) * 1.25})
+	defer face.Close()
+	advance := font.MeasureString(face, text)
+	metrics := face.Metrics()
+	w := int(advance.Ceil()) + 2
+	h := int((metrics.Ascent + metrics.Descent).Ceil()) + 2
+	if w <= 2 || h <= 2 {
+		return nil
+	}
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	drawer := font.Drawer{
+		Dst:  img,
+		Src:  image.NewUniform(color.White),
+		Face: face,
+		Dot:  fixed.P(1, 1+metrics.Ascent.Ceil()),
+	}
+	drawer.DrawString(text)
+	tex, err := d.CreateTexture2D(uint32(w), uint32(h))
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseTexture(tex)
+	if err := d.UploadRGBA(tex, img.Pix); err != nil {
+		return err
+	}
+	r := uint8(col >> 24)
+	g := uint8(col >> 16)
+	b := uint8(col >> 8)
+	a := uint8(col)
+	return d.drawTextureQuad(window, p, tex, float32(x), float32(y), float32(w), float32(h), [4]float32{float32(r) / 255, float32(g) / 255, float32(b) / 255, float32(a) / 255})
+}
+
+func (d *Device) drawTextureQuad(window unsafe.Pointer, p *Pipeline, tex *Texture, x, y, w, h float32, c [4]float32) error {
+	verts := []float32{
+		x, y, 0, 0, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+		x + w, y, 1, 0, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+		x + w, y + h, 1, 1, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+		x, y, 0, 0, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+		x + w, y + h, 1, 1, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+		x, y + h, 0, 1, c[0], c[1], c[2], c[3], 0, 0, x + w, y + h,
+	}
+	vb, err := d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&verts[0])), len(verts)*4))
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseBuffer(vb)
+	samp, err := d.CreateNearestSampler()
+	if err != nil {
+		return err
+	}
+	defer d.ReleaseSampler(samp)
 	cmd := sdlAcquireGPUCommandBuffer(d.handle)
 	if cmd == nil {
 		return fmt.Errorf("sdlgpu: command buffer: %s", errorString())

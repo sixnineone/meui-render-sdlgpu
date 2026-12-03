@@ -13,6 +13,8 @@ Current state:
 - builds pipelines for `tri`, `rect`, simplified `sdf` and `text`;
 - uploads vertex buffers, binds sampler/texture pairs and pushes uniforms;
 - uploads RGBA textures through transfer buffers;
+- rasterises real strings with the core graphics font and draws them through
+  the text pipeline;
 - draws triangles, rectangles, rounded SDF rectangles and textured quads.
 
 Verified on Linux with SDL 3.4.20 + Vulkan (lavapipe): device creation and

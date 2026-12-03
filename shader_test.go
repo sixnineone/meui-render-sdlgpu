@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/sixnineone/meui-shaders"
+	"github.com/sixnineone/meui/graphics"
 )
 
 func TestCreateShader(t *testing.T) {
@@ -270,6 +271,46 @@ func TestUploadTexture(t *testing.T) {
 	defer d.ReleaseTexture(tx)
 	pix := []byte{255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255}
 	if err := d.UploadRGBA(tx, pix); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDrawString(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	if d.Driver() != "vulkan" {
+		t.Skipf("needs Vulkan")
+	}
+	defer d.Close()
+	win := d.CreateWindow("text-test", 320, 240)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	defer d.ReleaseWindow(win)
+	vcode, _ := shaders.Read("spirv", "text.vert.spv")
+	fcode, _ := shaders.Read("spirv", "text.frag.spv")
+	vs, err := d.CreateShader(shaderStageVertex, shaderFormatSPIRVValue, "vs_main", vcode, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(vs)
+	fs, err := d.CreateShaderWithSamplers(shaderStageFragment, shaderFormatSPIRVValue, "fs_main", fcode, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseShader(fs)
+	p, err := d.CreateTextPipeline(vs, fs, win)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleasePipeline(p)
+	if err := d.DrawString(win, p, 40, 100, "Hello MeUI", graphics.SystemFont, graphics.RGB(255, 255, 255)); err != nil {
 		t.Fatal(err)
 	}
 }
