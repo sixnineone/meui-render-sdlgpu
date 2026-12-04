@@ -10,8 +10,8 @@ github.com/llgcode/draw2d v0.0.0-20260213073409-1c39bbefe083 h1:zCxBRUEE9kvdmLfH
 github.com/llgcode/draw2d v0.0.0-20260213073409-1c39bbefe083/go.mod h1:9uKxeU+VF044WOWtgMjxn1LRfMiQtWwB81X5jGTOo5s=
 github.com/llgcode/ps v0.0.0-20210114104736-f4b0c5d1e02e h1:ZAvbj5hI/G/EbAYAcj4yCXUNiFKefEhH0qfImDDD0/8=
 github.com/llgcode/ps v0.0.0-20210114104736-f4b0c5d1e02e/go.mod h1:1l8ky+Ew27CMX29uG+a2hNOKpeNYEQjjtiALiBlFQbY=
-github.com/sixnineone/meui v0.5.21 h1:zFFOowUIy+l2K2KAoajtkK3zuiDmYzRurE5Hsj8aBEc=
-github.com/sixnineone/meui v0.5.21/go.mod h1:OaI8NncQcEtM/abc6sOnbSYcfhUTaIt0/C1EjB4SR3s=
+github.com/sixnineone/meui v0.5.24 h1:BDBOCuwa/nuDfx7PDjvNZh09Ofwl/etwsMLzJd0l/kM=
+github.com/sixnineone/meui v0.5.24/go.mod h1:OaI8NncQcEtM/abc6sOnbSYcfhUTaIt0/C1EjB4SR3s=
 github.com/sixnineone/meui-sdl v0.1.5 h1:j7mnIH/4duBDLW1FB1NRea8Eqbw3UphRWe1D1mmdi1s=
 github.com/sixnineone/meui-sdl v0.1.5/go.mod h1:ZOLw1iWMK+aJINch2nIGwNOEhwHMVZNuqH5SZzRrvsg=
 github.com/sixnineone/meui-shaders v0.1.3 h1:wGgrDv1GMIRcXAnE8bf4KD1+ylhYN4aBW7IUL3kqMfk=
