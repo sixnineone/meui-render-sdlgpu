@@ -1,34 +1,52 @@
 # meui-render-sdlgpu
 
-SDL3 GPU backend for MeUI. Uses SDL's native GPU abstraction, so the same
-device code targets Vulkan, Metal and Direct3D 12.
+SDL3 GPU backend for MeUI. One device implementation targets Vulkan, Metal and
+Direct3D 12 through SDL's native GPU abstraction.
 
 ## Canvas renderer
 
 `NewRenderer` / `NewRendererForDevice` implement `graphics.Device`. Draw calls
 are recorded into a frame and submitted by `Present`; `cmd/canvas-demo` drives a
-real MeUI Canvas (rounded panels, circles and text) through Vulkan.
+real MeUI Canvas through the backend.
 
-## Current state:
+Implemented:
 
-- creates a real SDL GPU device;
-- selects the native driver (Vulkan on Linux, Metal on macOS, D3D12 on Windows);
-- creates/claims windows;
-- acquires swapchains, clears them and submits real frames;
-- creates `SDL_GPUShader` objects from the generated SPIR-V;
-- builds pipelines for `tri`, `rect`, simplified `sdf` and `text`;
-- uploads vertex buffers, binds sampler/texture pairs and pushes uniforms;
-- uploads RGBA textures through transfer buffers;
-- rasterises real strings with the core graphics font and draws them through
-  the text pipeline;
-- draws triangles, rectangles, rounded SDF rectangles and textured quads.
+- real SDL GPU device creation and native driver selection (`vulkan`, `metal`,
+  `direct3d12`);
+- window creation/claim, swapchain acquisition, clear and present;
+- SPIR-V/MSL/DXIL shader creation from generated `meui-shaders` artifacts;
+- pipelines for triangles, rects, simplified SDF and glyph text;
+- vertex/uniform uploads, sampler/texture binding and push uniforms;
+- RGBA texture uploads through transfer buffers;
+- real strings through the core font/atlas path;
+- triangles, rectangles, rounded SDF rectangles and textured image quads.
 
-Verified on Linux with SDL 3.4.20 + Vulkan (lavapipe): device creation and
-window clear/present pass.
+## Runtime verification
 
-Not yet implemented:
+`TestOffscreenClear` creates a native GPU device, a 64×64 color target, runs a
+render pass, submits it and waits. It passes on GitHub Actions for:
 
-- the MeUI SDF/text/image pipelines and their texture arrays;
-- `graphics.Device` integration.
+| Platform | Driver |
+|---|---|
+| Ubuntu 24.04 + Mesa | Vulkan |
+| macOS arm64 | Metal |
+| Windows Server 2025 | Direct3D 12 |
 
-The WGSL-generated artifacts in `meui-shaders` are the intended shader source.
+Workflow: `.github/workflows/runtime.yml` in this repository. This proves native
+command submission, not an interactive window/swapchain on every host.
+
+## Limitations
+
+- The full SDF/image pipeline with texture arrays is not used by SDL GPU; the
+  simplified `sdf_simple` variant avoids a Vulkan pipeline-compiler crash in SDL.
+- Rotation-aware presentation paths and offscreen path/arc tessellation are not
+  implemented.
+- Metal/D3D12 are tested offscreen; full window presentation still needs a
+  platform host smoke test.
+
+```sh
+go run ./cmd/canvas-demo -frames 3
+go run ./cmd/sdlgpu-demo
+```
+
+MIT.
