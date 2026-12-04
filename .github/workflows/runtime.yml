@@ -21,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           sudo apt-get update 2>&1 | tee install.log
-          sudo apt-get install -y build-essential cmake ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libvulkan1 mesa-vulkan-drivers xvfb 2>&1 | tee -a install.log
+          sudo apt-get install -y build-essential cmake ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libvulkan1 mesa-vulkan-drivers xvfb 2>&1 | tee -a install.log
           git clone --depth 1 --branch release-3.4.2 https://github.com/libsdl-org/SDL.git sdl-src 2>&1 | tee -a install.log
           cmake -S sdl-src -B sdl-build -G Ninja -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF -DSDL_WAYLAND=OFF -DCMAKE_BUILD_TYPE=Release 2>&1 | tee -a install.log
           cmake --build sdl-build 2>&1 | tee -a install.log
