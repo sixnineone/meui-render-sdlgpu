@@ -344,6 +344,9 @@ func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graph
 }
 
 func (r *Renderer) textTexture(text string, f graphics.Font, col [4]float32) (*Texture, int, int, error) {
+	if f != nil {
+		f = f.ForText(text)
+	}
 	if img, ok := graphics.RenderShapedText(text, f, 0xFFFFFFFF); ok {
 		w, h := img.Rect.Dx(), img.Rect.Dy()
 		tex, err := r.d.CreateTexture2D(uint32(w), uint32(h))
