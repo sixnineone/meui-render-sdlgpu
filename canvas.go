@@ -81,6 +81,8 @@ func NewRenderer(window unsafe.Pointer, width, height int) (*Renderer, error) {
 // NewRendererForDevice builds a renderer against an already-claimed device and
 // window. The caller owns the device lifetime.
 func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (*Renderer, error) {
+	// This renderer rasterises shaped complex scripts into textures.
+	graphics.SetShapedTextSupport(true)
 	r := &Renderer{d: d, window: window, width: float32(width), height: float32(height), m: graphics.NewMatrix(), clear: [4]float32{0, 0, 0, 1}}
 	_ = d
 	var err error
@@ -342,6 +344,18 @@ func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graph
 }
 
 func (r *Renderer) textTexture(text string, f graphics.Font, col [4]float32) (*Texture, int, int, error) {
+	if img, ok := graphics.RenderShapedText(text, f, 0xFFFFFFFF); ok {
+		w, h := img.Rect.Dx(), img.Rect.Dy()
+		tex, err := r.d.CreateTexture2D(uint32(w), uint32(h))
+		if err != nil {
+			return nil, 0, 0, err
+		}
+		if err := r.d.UploadRGBA(tex, img.Pix); err != nil {
+			r.d.ReleaseTexture(tex)
+			return nil, 0, 0, err
+		}
+		return tex, w, h, nil
+	}
 	face := truetype.NewFace(f.Font(), &truetype.Options{Size: float64(f.Size()) * 1.25})
 	defer face.Close()
 	adv := font.MeasureString(face, text)
