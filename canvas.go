@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"os"
+	"sync/atomic"
+	"time"
 	"unsafe"
 
 	"github.com/golang/freetype/truetype"
@@ -404,6 +407,33 @@ func (r *Renderer) RenderOffscreen(width, height int, draw func(*graphics.Canvas
 	return graphics.NewImage(pix, int32(width), int32(height)), nil
 }
 
+// FrameStats mirrors meui-render-gl's counters (swap-read per
+// second by the shim when MEUI_FRAME_STATS=1). Primitives counts
+// submitted vertices; DrawCalls counts SDL draw submissions.
+type FrameStats struct {
+	Primitives   int64
+	DrawCalls    int64
+	Flushes      int64
+	SubmitMicros int64
+}
+
+var (
+	statPrimitives  atomic.Int64
+	statDrawCalls   atomic.Int64
+	statFlushes     atomic.Int64
+	statSubmitNanos atomic.Int64
+)
+
+// GetFrameStats swaps out the accumulated counters (render-gl parity).
+func GetFrameStats() FrameStats {
+	return FrameStats{
+		Primitives:   statPrimitives.Swap(0),
+		DrawCalls:    statDrawCalls.Swap(0),
+		Flushes:      statFlushes.Swap(0),
+		SubmitMicros: statSubmitNanos.Swap(0) / 1000,
+	}
+}
+
 func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
 	if text == "" || f == nil || f.Font() == nil {
 		return
@@ -565,6 +595,8 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 				bb := bufferBinding{buffer: vb.handle}
 				sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
 				sdlDrawGPUPrimitives(pass, uint32(nverts), 1, 0, 0)
+				statPrimitives.Add(int64(nverts))
+				statDrawCalls.Add(1)
 				r.d.ReleaseBuffer(vb)
 			}
 			i = j
@@ -595,13 +627,23 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 			bb := bufferBinding{buffer: vb.handle}
 			sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
 			sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+			statPrimitives.Add(6)
+			statDrawCalls.Add(1)
 			r.d.ReleaseBuffer(vb)
 		}
 		i++
 	}
 	sdlEndGPURenderPass(pass)
+	tSubmit := time.Now()
 	if !sdlSubmitGPUCommandBuffer(cmd) {
 		return fmt.Errorf("sdlgpu: submit: %s", errorString())
+	}
+	statSubmitNanos.Add(time.Since(tSubmit).Nanoseconds())
+	statFlushes.Add(1)
+	if os.Getenv("MEUI_GPU_STATS") != "" {
+		st := GetFrameStats()
+		fmt.Printf("[sdlgpu] prims=%d draws=%d flushes=%d submit=%.2fms\n",
+			st.Primitives, st.DrawCalls, st.Flushes, float64(st.SubmitMicros)/1000)
 	}
 	// Keep resource lifetime simple for this first adapter.
 	if sdlWaitForGPUIdle != nil {
