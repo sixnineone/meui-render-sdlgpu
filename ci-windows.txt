@@ -1,5 +1,5 @@
 status=success
-go: downloading github.com/sixnineone/meui v0.5.21
+go: downloading github.com/sixnineone/meui v0.5.24
 go: downloading github.com/ebitengine/purego v0.11.1
 go: downloading github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
 go: downloading github.com/sixnineone/meui-sdl v0.1.5
@@ -9,8 +9,8 @@ go: downloading github.com/llgcode/draw2d v0.0.0-20260213073409-1c39bbefe083
 go: downloading github.com/go-text/typesetting v0.3.5
 === RUN   TestOffscreenClear
     offscreen_test.go:11: driver=direct3d12
---- PASS: TestOffscreenClear (0.18s)
+--- PASS: TestOffscreenClear (0.26s)
 PASS
-ok  	github.com/sixnineone/meui-render-sdlgpu	0.217s
+ok  	github.com/sixnineone/meui-render-sdlgpu	0.353s
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/canvas-demo	[no test files]
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/sdlgpu-demo	[no test files]
