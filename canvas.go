@@ -382,7 +382,11 @@ func (r *Renderer) RenderOffscreen(width, height int, draw func(*graphics.Canvas
 	pix := make([]uint32, width*height)
 	for i := 0; i < width*height; i++ {
 		c := rgba[i*4 : i*4+4]
-		pix[i] = uint32(c[3])<<24 | uint32(c[0])<<16 | uint32(c[1])<<8 | uint32(c[2])
+		if format == 12 { // B8G8R8A8 swapchain format: download bytes are BGRA
+			pix[i] = uint32(c[3])<<24 | uint32(c[2])<<16 | uint32(c[1])<<8 | uint32(c[0])
+		} else {
+			pix[i] = uint32(c[3])<<24 | uint32(c[0])<<16 | uint32(c[1])<<8 | uint32(c[2])
+		}
 	}
 	return graphics.NewImage(pix, int32(width), int32(height)), nil
 }
@@ -544,7 +548,7 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 		case cmdRect:
 			vb, err = r.rectVertices(c)
 			if err == nil {
-				u := []float32{c.x, c.y, c.w, c.h, float32(sw), float32(sh), 0, 0}
+				u := []float32{c.x + c.w/2, c.y + c.h/2, c.w, c.h, float32(sw), float32(sh), 0, 0}
 				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
 				fu := []float32{c.color[0], c.color[1], c.color[2], c.color[3], c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, 0, 0}
 				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
@@ -664,7 +668,11 @@ func setScissor(pass unsafe.Pointer, clip graphics.Rect) {
 }
 
 func colorToRGBA(c graphics.Color, alpha float32) [4]float32 {
-	return [4]float32{float32(uint8(c>>24)) / 255, float32(uint8(c>>16)) / 255, float32(uint8(c>>8)) / 255, float32(uint8(c)) / 255 * alpha}
+	// graphics.Color is 0xAARRGGBB: alpha occupies the high byte and
+	// blue the low byte. (The previous order treated it as ARGB,
+	// turning opaque red into transparent yellow in every pipeline
+	// that consumes paintRGBA.)
+	return [4]float32{float32(uint8(c>>16)) / 255, float32(uint8(c>>8)) / 255, float32(uint8(c)) / 255, float32(uint8(c>>24)) / 255 * alpha}
 }
 func paintRGBA(p *graphics.Paint) [4]float32 {
 	if p == nil {

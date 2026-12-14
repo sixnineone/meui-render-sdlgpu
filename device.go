@@ -31,7 +31,7 @@ const (
 	shaderFormatMSL      = 1 << 4
 	shaderFormatMETALLIB = 1 << 5
 
-	loadOpClear  = 0
+	loadOpClear  = 1 // SDL_GPU_LOADOP_CLEAR (0 is LOAD: clear_color ignored)
 	storeOpStore = 0
 )
 
@@ -717,7 +717,7 @@ func (d *Device) DrawTriangle(window unsafe.Pointer, p *Pipeline, vb *Buffer, un
 		sdlSubmitGPUCommandBuffer(cmd)
 		return fmt.Errorf("sdlgpu: swapchain: %s", errorString())
 	}
-	target := colorTarget{texture: tex, loadOp: 0, storeOp: 0, clearColor: FColor{0.05, 0.05, 0.08, 1}}
+	target := colorTarget{texture: tex, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.05, 0.05, 0.08, 1}}
 	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
 	if pass == nil {
 		sdlSubmitGPUCommandBuffer(cmd)
@@ -768,7 +768,7 @@ func (d *Device) DrawRect(window unsafe.Pointer, p *Pipeline, x, y, w, h float32
 	sdlBindGraphicsPipeline(pass, p.handle)
 	vbnd := bufferBinding{buffer: vb.handle}
 	sdlBindGPUVertexBuffers(pass, 0, &vbnd, 1)
-	vu := []float32{x, y, w, h, float32(sw), float32(sh), 0, 0}
+	vu := []float32{x + w/2, y + h/2, w, h, float32(sw), float32(sh), 0, 0}
 	fu := []float32{color[0], color[1], color[2], color[3], color[0], color[1], color[2], color[3], 0, 0, 0, 0}
 	sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&vu[0]), uint32(len(vu)*4))
 	sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
