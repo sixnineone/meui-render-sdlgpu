@@ -63,6 +63,9 @@ var (
 	sdlReleaseGPUSampler          func(device, sampler unsafe.Pointer)
 	sdlBindGPUFragmentSamplers    func(pass unsafe.Pointer, first uint32, bindings *textureSamplerBinding, count uint32)
 	sdlUploadToGPUTexture         func(pass unsafe.Pointer, src *textureTransferInfo, dst *textureRegion, cycle bool)
+	sdlDownloadFromGPUTexture     func(pass unsafe.Pointer, src *textureRegion, dst *textureTransferInfo)
+	sdlClearError                 func()
+	sdlSetGPUViewport             func(pass unsafe.Pointer, vp *gpuViewport)
 	sdlSetGPUScissor              func(pass unsafe.Pointer, x, y, w, h int32)
 	sdlDrawGPUPrimitives          func(pass unsafe.Pointer, verts, instances, firstVertex, firstInstance uint32)
 	sdlBindGraphicsPipeline       func(pass, pipeline unsafe.Pointer)
@@ -122,6 +125,9 @@ func load() error {
 	reg(&sdlReleaseGPUSampler, "SDL_ReleaseGPUSampler")
 	reg(&sdlBindGPUFragmentSamplers, "SDL_BindGPUFragmentSamplers")
 	reg(&sdlUploadToGPUTexture, "SDL_UploadToGPUTexture")
+	reg(&sdlDownloadFromGPUTexture, "SDL_DownloadFromGPUTexture")
+	reg(&sdlClearError, "SDL_ClearError")
+	reg(&sdlSetGPUViewport, "SDL_SetGPUViewport")
 	reg(&sdlSetGPUScissor, "SDL_SetGPUScissor")
 	reg(&sdlDrawGPUPrimitives, "SDL_DrawGPUPrimitives")
 	reg(&sdlBindGraphicsPipeline, "SDL_BindGPUGraphicsPipeline")
@@ -461,6 +467,13 @@ type Sampler struct{ handle unsafe.Pointer }
 
 // FColor is a linear RGBA colour.
 type FColor struct{ R, G, B, A float32 }
+
+// gpuViewport mirrors SDL_GPUViewport.
+type gpuViewport struct {
+	x, y, w, h float32
+	minDepth   float32
+	maxDepth   float32
+}
 
 // colorTarget mirrors SDL_GPUColorTargetInfo.
 type colorTarget struct {
@@ -851,6 +864,34 @@ func (d *Device) DrawSDFRect(window unsafe.Pointer, p *Pipeline, radius, x, y, w
 	return nil
 }
 
+// CreateRenderTargetTexture creates a texture usable as a color
+// render target (and for later sampling/download). Rendering into a
+// sampler-only texture crashes the Vulkan driver — never do that.
+// format is an SDL_GPUTextureFormat; 0 selects R8G8B8A8_UNORM (4).
+func (d *Device) CreateRenderTargetTexture(w, h uint32) (*Texture, error) {
+	return d.CreateRenderTargetTextureFormat(w, h, 4)
+}
+
+// CreateRenderTargetTextureFormat is CreateRenderTargetTexture with
+// an explicit texture format. Pipelines are format-bound: an
+// offscreen target must use the same format the pipelines were built
+// for (the swapchain format) or draws silently produce nothing.
+func (d *Device) CreateRenderTargetTextureFormat(w, h uint32, format uint32) (*Texture, error) {
+	if d == nil || d.handle == nil || w == 0 || h == 0 {
+		return nil, errors.New("sdlgpu: invalid texture")
+	}
+	if format == 0 {
+		format = 4
+	}
+	// SDL_GPU_TEXTUREUSAGE_SAMPLER(1) | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET(2)
+	info := textureCreateInfo{type_: 0, format: int32(format), usage: 1 | 2, width: w, height: h, layerCount: 1, numLevels: 1}
+	hnd := sdlCreateGPUTexture(d.handle, &info)
+	if hnd == nil {
+		return nil, fmt.Errorf("sdlgpu: create render target: %s", errorString())
+	}
+	return &Texture{handle: hnd, width: w, height: h}, nil
+}
+
 // CreateTexture2D creates an uninitialised sampled 2D texture.
 func (d *Device) CreateTexture2D(w, h uint32) (*Texture, error) {
 	if d == nil || d.handle == nil || w == 0 || h == 0 {
@@ -887,6 +928,47 @@ func (d *Device) UploadRGBA(t *Texture, pixels []byte) error {
 		return fmt.Errorf("sdlgpu: upload submit: %s", errorString())
 	}
 	return nil
+}
+
+// DownloadRGBA reads a texture back into RGBA bytes (top row first).
+// Used by RenderOffscreen. The texture must have been rendered to and
+// the submitting command buffer completed (caller waits for idle).
+func (d *Device) DownloadRGBA(t *Texture) ([]byte, error) {
+	if d == nil || t == nil || t.handle == nil {
+		return nil, errors.New("sdlgpu: invalid texture download")
+	}
+	if sdlDownloadFromGPUTexture == nil {
+		return nil, errors.New("sdlgpu: SDL_DownloadFromGPUTexture unavailable")
+	}
+	size := int(t.width * t.height * 4)
+	tb := sdlCreateGPUTransferBuffer(d.handle, &transferBufferCreateInfo{usage: 1, size: uint32(size)})
+	if tb == nil {
+		return nil, fmt.Errorf("sdlgpu: transfer: %s", errorString())
+	}
+	defer sdlReleaseGPUTransferBuffer(d.handle, tb)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		return nil, fmt.Errorf("sdlgpu: download cmd: %s", errorString())
+	}
+	cp := sdlBeginGPUCopyPass(cmd)
+	src := textureRegion{texture: t.handle, w: t.width, h: t.height, d: 1}
+	dst := textureTransferInfo{transfer: tb, pixelsPerRow: t.width}
+	sdlDownloadFromGPUTexture(cp, &src, &dst)
+	sdlEndGPUCopyPass(cp)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		return nil, fmt.Errorf("sdlgpu: download submit: %s", errorString())
+	}
+	if sdlWaitForGPUIdle != nil {
+		sdlWaitForGPUIdle(d.handle)
+	}
+	p := sdlMapGPUTransferBuffer(d.handle, tb, false)
+	if p == nil {
+		return nil, fmt.Errorf("sdlgpu: map download: %s", errorString())
+	}
+	out := make([]byte, size)
+	copy(out, unsafe.Slice((*byte)(p), size))
+	sdlUnmapGPUTransferBuffer(d.handle, tb)
+	return out, nil
 }
 
 func (d *Device) ReleaseTexture(t *Texture) {
@@ -1105,4 +1187,11 @@ func (d *Device) CreateShaderFromLibrary(stage int, base string, samplers, unifo
 		entry = "fs_main"
 	}
 	return d.CreateShaderWithSamplers(stage, format, entry, code, samplers, uniforms)
+}
+
+// clearSDLError resets SDL's last-error string (debug probes).
+func clearSDLError() {
+	if sdlClearError != nil {
+		sdlClearError()
+	}
 }

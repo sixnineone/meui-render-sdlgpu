@@ -328,8 +328,63 @@ func (r *Renderer) DropShadow(rect graphics.Rect, p *graphics.Paint, dx, dy, rad
 	c[3] *= 0.35
 	r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: rect.X + dx, y: rect.Y + dy, w: rect.Width, h: rect.Height, color: c})
 }
+
+// RenderOffscreen records draw() into a sub-renderer sharing this
+// device, presents it into a fresh texture, downloads the pixels and
+// returns them as an Image. This is the SDL GPU counterpart of the
+// GL backend's FBO offscreen path (widget caches, screenshots).
 func (r *Renderer) RenderOffscreen(width, height int, draw func(*graphics.Canvas)) (*graphics.Image, error) {
-	return nil, errors.New("sdlgpu: offscreen rendering not implemented")
+	if r == nil || r.d == nil || width <= 0 || height <= 0 {
+		return nil, errors.New("sdlgpu: invalid offscreen request")
+	}
+	// Pipelines are bound to the swapchain format; the offscreen
+	// target must match it or draws silently vanish.
+	format := uint32(4)
+	if f := sdlGetSwapchainFormat(r.d.handle, r.window); f > 0 {
+		format = uint32(f)
+	}
+	tex, err := r.d.CreateRenderTargetTextureFormat(uint32(width), uint32(height), format)
+	if err != nil {
+		return nil, err
+	}
+	defer r.d.ReleaseTexture(tex)
+	// Sub-renderer over the same device/pipelines (no window claim).
+	sub := &Renderer{
+		d: r.d, window: r.window,
+		width: float32(width), height: float32(height),
+		rectP: r.rectP, sdfP: r.sdfP, textP: r.textP,
+		rectVS: r.rectVS, rectFS: r.rectFS,
+		sdfVS: r.sdfVS, sdfFS: r.sdfFS,
+		textVS: r.textVS, textFS: r.textFS,
+		sampler: r.sampler,
+		clear:   [4]float32{0, 0, 0, 0},
+		m:       graphics.NewMatrix(),
+	}
+	if draw != nil {
+		draw(graphics.NewCanvas(sub))
+	}
+	cmd := sdlAcquireGPUCommandBuffer(r.d.handle)
+	if cmd == nil {
+		return nil, fmt.Errorf("sdlgpu: offscreen cmd: %s", errorString())
+	}
+	target := colorTarget{texture: tex.handle, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0, 0, 0, 0}}
+	if err := sub.presentInto(cmd, &target, uint32(width), uint32(height)); err != nil {
+		return nil, err
+	}
+	rgba, err := r.d.DownloadRGBA(tex)
+	if err != nil {
+		return nil, err
+	}
+	// Download is top-row-first in SDL texture space; our Image is
+	// also top-row-first (graphics.NewImage expects ARGB top-down? —
+	// the GL offscreen readback flips because GL FBOs are bottom-up;
+	// SDL textures are top-down, matching Image directly).
+	pix := make([]uint32, width*height)
+	for i := 0; i < width*height; i++ {
+		c := rgba[i*4 : i*4+4]
+		pix[i] = uint32(c[3])<<24 | uint32(c[0])<<16 | uint32(c[1])<<8 | uint32(c[2])
+	}
+	return graphics.NewImage(pix, int32(width), int32(height)), nil
 }
 
 func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
@@ -408,7 +463,7 @@ func (r *Renderer) imageTexture(img *graphics.Image) (*Texture, error) {
 	return tex, nil
 }
 
-// Present submits the recorded frame.
+// Present submits the recorded frame to the window swapchain.
 func (r *Renderer) Present() error {
 	cmd := sdlAcquireGPUCommandBuffer(r.d.handle)
 	if cmd == nil {
@@ -422,14 +477,32 @@ func (r *Renderer) Present() error {
 	}
 	r.width, r.height = float32(sw), float32(sh)
 	target := colorTarget{texture: swap, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{r.clear[0], r.clear[1], r.clear[2], r.clear[3]}}
-	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	return r.presentInto(cmd, &target, sw, sh)
+}
+
+// presentInto submits the recorded commands into an already-begun
+// command buffer against target (shared by Present and offscreen).
+func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh uint32) error {
+	pass := sdlBeginGPURenderPass(cmd, target, 1, nil)
 	if pass == nil {
 		sdlSubmitGPUCommandBuffer(cmd)
 		return errors.New("sdlgpu: render pass")
 	}
+	// Explicit viewport: swapchain passes get one implicitly, but an
+	// offscreen texture pass starts with a zero viewport and the
+	// scissor below is then rejected ("Parameter 'scissor' is invalid").
+	if sdlSetGPUViewport != nil {
+		vp := gpuViewport{x: 0, y: 0, w: float32(sw), h: float32(sh), minDepth: 0, maxDepth: 1}
+		sdlSetGPUViewport(pass, &vp)
+	}
 	var cur cmdKind = 255
 	clip := r.ClipBounds()
-	setScissor(pass, clip)
+	// SDL_GPU rejects a scissor equal to the full target on offscreen
+	// passes (the swapchain path tolerates it). A full-surface clip is
+	// the default state anyway, so only set a strict sub-rect.
+	if !(clip.X <= 0 && clip.Y <= 0 && clip.Width >= float32(sw) && clip.Height >= float32(sh)) {
+		setScissor(pass, clip)
+	}
 	for i := 0; i < len(r.cmds); {
 		c := &r.cmds[i]
 		if c.kind != cur {
