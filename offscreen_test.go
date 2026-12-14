@@ -16,6 +16,40 @@ func TestOffscreenClear(t *testing.T) {
 	if err := d.OffscreenClear(FColor{0.25, 0.5, 0.75, 1}); err != nil {
 		t.Fatal(err)
 	}
+	// Regression guard for the loadOpClear enum bug (0=LOAD silently
+	// ignored the clear colour): the cleared texture must read back
+	// as the clear colour, not transparent black. Format 4 texture
+	// here, so bytes are R,G,B,A.
+	tex, err := d.CreateRenderTargetTextureFormat(64, 64, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.ReleaseTexture(tex)
+	cmd := sdlAcquireGPUCommandBuffer(d.handle)
+	if cmd == nil {
+		t.Fatalf("acquire: %s", errorString())
+	}
+	target := colorTarget{texture: tex.handle, loadOp: loadOpClear, storeOp: storeOpStore, clearColor: FColor{0.25, 0.5, 0.75, 1}}
+	pass := sdlBeginGPURenderPass(cmd, &target, 1, nil)
+	if pass == nil {
+		sdlSubmitGPUCommandBuffer(cmd)
+		t.Fatalf("begin pass: %s", errorString())
+	}
+	sdlEndGPURenderPass(pass)
+	if !sdlSubmitGPUCommandBuffer(cmd) {
+		t.Fatalf("submit: %s", errorString())
+	}
+	if sdlWaitForGPUIdle != nil {
+		sdlWaitForGPUIdle(d.handle)
+	}
+	rgba, err := d.DownloadRGBA(tex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 0.25/0.5/0.75 * 255 ~= 64/128/191 (allow +/-2 for rounding).
+	if rgba[0] < 62 || rgba[0] > 66 || rgba[1] < 126 || rgba[1] > 130 || rgba[2] < 189 || rgba[2] > 193 || rgba[3] < 253 {
+		t.Fatalf("cleared pixel=%v, want ~(64,128,191,255) (loadOp not CLEAR?)", rgba[:4])
+	}
 }
 
 func TestRenderOffscreenReturnsPixels(t *testing.T) {
@@ -73,7 +107,6 @@ func TestRenderOffscreenReturnsPixels(t *testing.T) {
 	}
 }
 
-
 func TestUploadDownloadRoundTrip(t *testing.T) {
 	d, err := New(false)
 	if err != nil {
@@ -102,5 +135,3 @@ func TestUploadDownloadRoundTrip(t *testing.T) {
 		}
 	}
 }
-
-

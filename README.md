@@ -41,6 +41,10 @@ command submission, not an interactive window/swapchain on every host.
   simplified `sdf_simple` variant avoids a Vulkan pipeline-compiler crash in SDL.
 - Rotation-aware presentation paths and offscreen path/arc tessellation are not
   implemented.
+- `RenderOffscreen` pixel-verified on llvmpipe Vulkan (2026-12-14):
+  `TestRenderOffscreenReturnsPixels` asserts the drawn pixels, and a
+  clear-colour readback guards the load-op. (Third-party drivers may
+  still differ; the test skips only when no window/device exists.)
 - Metal/D3D12 are tested offscreen; full window presentation still needs a
   platform host smoke test.
 
