@@ -27,10 +27,11 @@ func TestSDFBatchVerticesMatchPerQuad(t *testing.T) {
 	if len(batched) != len(cmds)*6*32 {
 		t.Fatalf("vertex floats=%d, want %d", len(batched), len(cmds)*6*32)
 	}
-	// Spot-check first vertex of the second quad: centre-x of cmd 2.
+	// Spot-check first vertex of the second quad: quads are centred
+	// on the rect centre, so vertex (-1,-1) lands on the min corner.
 	second := batched[6*32:]
-	if second[0] != 50-15 || second[1] != 90-15 {
-		t.Fatalf("second quad origin=(%v,%v), want (35,75)", second[0], second[1])
+	if second[0] != 50 || second[1] != 90 {
+		t.Fatalf("second quad origin=(%v,%v), want (50,90)", second[0], second[1])
 	}
 	if second[2] != -1 || second[3] != -1 {
 		t.Fatalf("second quad local=(%v,%v), want (-1,-1)", second[2], second[3])

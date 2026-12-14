@@ -22,6 +22,7 @@ type Renderer struct {
 	height float32
 
 	rectP, sdfP, textP *Pipeline
+	whiteTex           *Texture // bound to all 8 sdf8 sampler slots
 	rectVS, rectFS     *Shader
 	sdfVS, sdfFS       *Shader
 	textVS, textFS     *Shader
@@ -95,7 +96,7 @@ func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (
 	if r.sdfVS, err = d.CreateShaderFromLibrary(shaderStageVertex, "sdf.vert", 0, 1); err != nil {
 		return nil, err
 	}
-	if r.sdfFS, err = d.CreateShaderFromLibrary(shaderStageFragment, "sdf_simple.frag", 0, 1); err != nil {
+	if r.sdfFS, err = d.CreateShaderFromLibrary(shaderStageFragment, "sdf8.frag", 8, 1); err != nil {
 		return nil, err
 	}
 	if r.textVS, err = d.CreateShaderFromLibrary(shaderStageVertex, "text.vert", 0, 1); err != nil {
@@ -114,6 +115,15 @@ func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (
 		return nil, err
 	}
 	if r.sampler, err = d.CreateNearestSampler(); err != nil {
+		return nil, err
+	}
+	// sdf8 declares 8 texture bindings; Vulkan requires valid
+	// descriptors at draw time even for slots the batch never samples
+	// (shape modes). One shared 1x1 white texture fills them.
+	if r.whiteTex, err = d.CreateTexture2D(1, 1); err != nil {
+		return nil, err
+	}
+	if err := d.UploadRGBA(r.whiteTex, []byte{255, 255, 255, 255}); err != nil {
 		return nil, err
 	}
 	return r, nil
@@ -153,6 +163,9 @@ func (r *Renderer) Close() {
 		}
 		if r.sampler != nil {
 			r.d.ReleaseSampler(r.sampler)
+		}
+		if r.whiteTex != nil {
+			r.d.ReleaseTexture(r.whiteTex)
 		}
 		r.d.ReleaseWindow(r.window)
 		r.d.Close()
@@ -520,10 +533,11 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 			}
 			cur = c.kind
 		}
-		// Batched SDF submission (RENDER-2 step 1): consecutive cmdSDF
-		// quads share one vertex buffer + one draw. The vertex format
-		// is fully per-vertex, so output is identical to per-quad
-		// draws; the texture-array unification remains future work.
+		// Batched SDF submission (RENDER-2): consecutive cmdSDF quads
+		// share one vertex buffer + one draw through the full sdf8
+		// program (the historical SDL Vulkan pipeline-compiler crash
+		// does not reproduce on current SDL/llvmpipe; pixel-verified
+		// by TestSDF8PipelineProbe).
 		if c.kind == cmdSDF {
 			j := i
 			for j < len(r.cmds) && r.cmds[j].kind == cmdSDF {
@@ -534,6 +548,20 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 				u := make([]float32, 100)
 				u[0], u[1] = float32(sw), float32(sh)
 				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+				// sdf8 fragment uniforms (120 floats): screenSize,
+				// clipEnabled=0 (scissor handles clipping; path clip
+				// planes are not plumbed on this backend yet),
+				// hasMatrix=0 (paint colour already filtered),
+				// clipPlanes/colourMatrix zero-initialised.
+				fu := make([]float32, 120)
+				fu[0], fu[1] = float32(sw), float32(sh)
+				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
+				if r.whiteTex != nil {
+					for unit := 0; unit < 8; unit++ {
+						b := textureSamplerBinding{texture: r.whiteTex.handle, sampler: r.sampler.handle}
+						sdlBindGPUFragmentSamplers(pass, uint32(unit), &b, 1)
+					}
+				}
 				bb := bufferBinding{buffer: vb.handle}
 				sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
 				sdlDrawGPUPrimitives(pass, uint32(nverts), 1, 0, 0)
@@ -608,7 +636,11 @@ func (r *Renderer) sdfVertices(c *frameCmd, sw, sh float32) (*Buffer, error) {
 func sdfAppendQuad(v []float32, c *frameCmd, sw, sh float32) []float32 {
 	hw, hh := c.w/2, c.h/2
 	put := func(lx, ly float32) {
-		v = append(v, c.x+lx*hw, c.y+ly*hh, lx, ly, hw, hh, c.radius, 0, 0,
+		// sdf.vert treats in.pos as absolute pixels; centre the quad
+		// on the rect centre (c.x/c.y are the min corner). The old
+		// corner-centred quad drew every SDF shape shifted by
+		// (-w/2,-h/2) — invisible in un-checked demos.
+		v = append(v, c.x+c.w/2+lx*hw, c.y+c.h/2+ly*hh, lx, ly, hw, hh, c.radius, 0, 0,
 			c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
 			0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 	}
