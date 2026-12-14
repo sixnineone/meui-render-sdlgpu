@@ -428,7 +428,9 @@ func (r *Renderer) Present() error {
 		return errors.New("sdlgpu: render pass")
 	}
 	var cur cmdKind = 255
-	for i := range r.cmds {
+	clip := r.ClipBounds()
+	setScissor(pass, clip)
+	for i := 0; i < len(r.cmds); {
 		c := &r.cmds[i]
 		if c.kind != cur {
 			switch c.kind {
@@ -441,8 +443,28 @@ func (r *Renderer) Present() error {
 			}
 			cur = c.kind
 		}
-		clip := r.ClipBounds()
-		setScissor(pass, clip)
+		// Batched SDF submission (RENDER-2 step 1): consecutive cmdSDF
+		// quads share one vertex buffer + one draw. The vertex format
+		// is fully per-vertex, so output is identical to per-quad
+		// draws; the texture-array unification remains future work.
+		if c.kind == cmdSDF {
+			j := i
+			for j < len(r.cmds) && r.cmds[j].kind == cmdSDF {
+				j++
+			}
+			vb, nverts, err := r.sdfBatchVertices(r.cmds[i:j], float32(sw), float32(sh))
+			if err == nil && vb != nil {
+				u := make([]float32, 100)
+				u[0], u[1] = float32(sw), float32(sh)
+				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+				bb := bufferBinding{buffer: vb.handle}
+				sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
+				sdlDrawGPUPrimitives(pass, uint32(nverts), 1, 0, 0)
+				r.d.ReleaseBuffer(vb)
+			}
+			i = j
+			continue
+		}
 		var vb *Buffer
 		var err error
 		switch c.kind {
@@ -454,13 +476,6 @@ func (r *Renderer) Present() error {
 				fu := []float32{c.color[0], c.color[1], c.color[2], c.color[3], c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, 0, 0}
 				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
 			}
-		case cmdSDF:
-			vb, err = r.sdfVertices(c, float32(sw), float32(sh))
-			if err == nil {
-				u := make([]float32, 100)
-				u[0], u[1] = float32(sw), float32(sh)
-				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
-			}
 		case cmdTex:
 			vb, err = r.texVertices(c)
 			if err == nil {
@@ -471,12 +486,13 @@ func (r *Renderer) Present() error {
 				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
 			}
 		}
-		if err != nil {
-			continue
+		if err == nil && vb != nil {
+			bb := bufferBinding{buffer: vb.handle}
+			sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
+			sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+			r.d.ReleaseBuffer(vb)
 		}
-		bb := bufferBinding{buffer: vb.handle}
-		sdlBindGPUVertexBuffers(pass, 0, &bb, 1)
-		sdlDrawGPUPrimitives(pass, 6, 1, 0, 0)
+		i++
 	}
 	sdlEndGPURenderPass(pass)
 	if !sdlSubmitGPUCommandBuffer(cmd) {
@@ -501,12 +517,23 @@ func (r *Renderer) rectVertices(c *frameCmd) (*Buffer, error) {
 }
 
 func (r *Renderer) sdfVertices(c *frameCmd, sw, sh float32) (*Buffer, error) {
+	v := sdfAppendQuad(nil, c, sw, sh)
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&v[0])), len(v)*4))
+}
+
+// sdfAppendQuad appends one SDF quad's 6 vertices (32 floats each) to v.
+// The vertex format is fully per-vertex (position, local coords,
+// half-size, radius, color, size, flags), so consecutive quads can be
+// batched into one buffer + one draw with identical output — this is
+// the batched SDF submission (RENDER-2 step 1: batching; the texture-
+// array glyphs/shape unification remains future work because the
+// SDL Vulkan pipeline compiler crashed on the full SDF program).
+func sdfAppendQuad(v []float32, c *frameCmd, sw, sh float32) []float32 {
 	hw, hh := c.w/2, c.h/2
-	v := make([]float32, 0, 6*32)
 	put := func(lx, ly float32) {
 		v = append(v, c.x+lx*hw, c.y+ly*hh, lx, ly, hw, hh, c.radius, 0, 0,
 			c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-			0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+			0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 	}
 	put(-1, -1)
 	put(1, -1)
@@ -514,7 +541,24 @@ func (r *Renderer) sdfVertices(c *frameCmd, sw, sh float32) (*Buffer, error) {
 	put(-1, -1)
 	put(1, 1)
 	put(-1, 1)
-	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&v[0])), len(v)*4))
+	return v
+}
+
+// sdfBatchVertices builds one vertex buffer for a run of consecutive
+// cmdSDF commands and returns the vertex count.
+func (r *Renderer) sdfBatchVertices(cmds []frameCmd, sw, sh float32) (*Buffer, int, error) {
+	if len(cmds) == 0 {
+		return nil, 0, nil
+	}
+	v := make([]float32, 0, len(cmds)*6*32)
+	for i := range cmds {
+		v = sdfAppendQuad(v, &cmds[i], sw, sh)
+	}
+	vb, err := r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&v[0])), len(v)*4))
+	if err != nil {
+		return nil, 0, err
+	}
+	return vb, len(cmds) * 6, nil
 }
 
 func (r *Renderer) texVertices(c *frameCmd) (*Buffer, error) {
