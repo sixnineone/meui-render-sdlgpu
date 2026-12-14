@@ -37,8 +37,13 @@ command submission, not an interactive window/swapchain on every host.
 
 ## Limitations
 
-- The full SDF/image pipeline with texture arrays is not used by SDL GPU; the
-  simplified `sdf_simple` variant avoids a Vulkan pipeline-compiler crash in SDL.
+- The full `sdf8` SDF program (8 texture bindings, clip-plane and
+  colour-matrix uniforms) is the default since v0.2.10: the historical
+  SDL Vulkan pipeline-compiler crash does not reproduce on current
+  SDL/llvmpipe (pixel-verified by `TestSDF8PipelineProbe`). Clip planes
+  and the colour matrix are not yet plumbed through the canvas adapter
+  (scissor clipping and filtered paint colours cover current widgets);
+  empty sampler slots bind a shared 1x1 white texture.
 - Rotation-aware presentation paths and offscreen path/arc tessellation are not
   implemented.
 - `RenderOffscreen` pixel-verified on llvmpipe Vulkan (2026-12-14):

@@ -814,7 +814,7 @@ func (d *Device) DrawSDFRect(window unsafe.Pointer, p *Pipeline, radius, x, y, w
 	verts := make([]float32, 0, 6*32)
 	put := func(lx, ly float32) {
 		verts = append(verts,
-			x+lx*hw, y+ly*hh, lx, ly, hw, hh,
+			x+w/2+lx*hw, y+h/2+ly*hh, lx, ly, hw, hh,
 			radius, 0, 0,
 			color[0], color[1], color[2], color[3],
 			0, 0, float32(w), float32(h),

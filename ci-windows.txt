@@ -3,6 +3,6 @@ status=success
     offscreen_test.go:15: driver=direct3d12
 --- PASS: TestOffscreenClear (0.14s)
 PASS
-ok  	github.com/sixnineone/meui-render-sdlgpu	0.175s
+ok  	github.com/sixnineone/meui-render-sdlgpu	0.183s
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/canvas-demo	[no test files]
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/sdlgpu-demo	[no test files]
