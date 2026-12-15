@@ -432,7 +432,6 @@ func TestRectClipPathPlanes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("clipVariantFailed=%v rectClipP=%v clipCountNow=%d", r.clipVariantFailed, r.rectClipP != nil, r.clipCount)
 	px := img.Pixels()
 	at := func(x, y int) uint32 { return px[y*64+x] }
 	if at(32, 32)>>16&0xFF < 200 {
