@@ -1010,6 +1010,28 @@ func (d *Device) CreateTextPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pip
 	return d.createPipeline(vs, fs, window, attrs, 48)
 }
 
+// CreateRectClipPipeline builds the rectclip pipeline: pos2 +
+// clipRange2 (pitch 16), shaders carry the plane discard.
+func (d *Device) CreateRectClipPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	return d.createPipeline(vs, fs, window, []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},
+		{location: 1, bufferSlot: 0, format: 10, offset: 8},
+	}, 16)
+}
+
+// CreateTextClipPipeline builds the textclip pipeline: text layout
+// plus clipRange2 at location 5 (pitch 56 = 14 floats).
+func (d *Device) CreateTextClipPipeline(vs, fs *Shader, window unsafe.Pointer) (*Pipeline, error) {
+	return d.createPipeline(vs, fs, window, []vertexAttribute{
+		{location: 0, bufferSlot: 0, format: 10, offset: 0},
+		{location: 1, bufferSlot: 0, format: 10, offset: 8},
+		{location: 2, bufferSlot: 0, format: 12, offset: 16},
+		{location: 3, bufferSlot: 0, format: 10, offset: 32},
+		{location: 4, bufferSlot: 0, format: 10, offset: 40},
+		{location: 5, bufferSlot: 0, format: 10, offset: 48},
+	}, 56)
+}
+
 // DrawTextQuad presents one textured quad through the text shader. With a
 // dummy atlas this validates the sampler path; real glyph uploads come next.
 func (d *Device) DrawTextQuad(window unsafe.Pointer, p *Pipeline, tex *Texture, samp *Sampler, x, y, w, h float32, color [4]float32) error {

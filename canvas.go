@@ -27,11 +27,17 @@ type Renderer struct {
 	height float32
 
 	rectP, sdfP, textP *Pipeline
-	whiteTex           *Texture // bound to all 8 sdf8 sampler slots
-	rectVS, rectFS     *Shader
-	sdfVS, sdfFS       *Shader
-	textVS, textFS     *Shader
-	sampler            *Sampler
+	// Clip-plane pipeline variants (created lazily on first
+	// path-clipped rect/text draw).
+	rectClipP, textClipP   *Pipeline
+	rectClipVS, rectClipFS *Shader
+	textClipVS, textClipFS *Shader
+	clipVariantFailed      bool
+	whiteTex               *Texture // bound to all 8 sdf8 sampler slots
+	rectVS, rectFS         *Shader
+	sdfVS, sdfFS           *Shader
+	textVS, textFS         *Shader
+	sampler                *Sampler
 
 	clear [4]float32
 	cmds  []frameCmd
@@ -152,6 +158,53 @@ func NewRendererForDevice(d *Device, window unsafe.Pointer, width, height int) (
 	return r, nil
 }
 
+// rectClipPipeline lazily builds the rectclip pipeline variant
+// (planes for rect draws). Failure latches off (scissor-only fallback).
+func (r *Renderer) rectClipPipeline() *Pipeline {
+	if r.rectClipP != nil {
+		return r.rectClipP
+	}
+	if r.clipVariantFailed {
+		return nil
+	}
+	vs, err1 := r.d.CreateShaderFromLibrary(shaderStageVertex, "rectclip.vert", 0, 1)
+	fs, err2 := r.d.CreateShaderFromLibrary(shaderStageFragment, "rectclip.frag", 0, 1)
+	if err1 != nil || err2 != nil {
+		r.clipVariantFailed = true
+		return nil
+	}
+	pl, err := r.d.CreateRectClipPipeline(vs, fs, r.window)
+	if err != nil {
+		r.clipVariantFailed = true
+		return nil
+	}
+	r.rectClipVS, r.rectClipFS, r.rectClipP = vs, fs, pl
+	return pl
+}
+
+// textClipPipeline lazily builds the textclip pipeline variant.
+func (r *Renderer) textClipPipeline() *Pipeline {
+	if r.textClipP != nil {
+		return r.textClipP
+	}
+	if r.clipVariantFailed {
+		return nil
+	}
+	vs, err1 := r.d.CreateShaderFromLibrary(shaderStageVertex, "textclip.vert", 0, 1)
+	fs, err2 := r.d.CreateShaderFromLibrary(shaderStageFragment, "textclip.frag", 1, 1)
+	if err1 != nil || err2 != nil {
+		r.clipVariantFailed = true
+		return nil
+	}
+	pl, err := r.d.CreateTextClipPipeline(vs, fs, r.window)
+	if err != nil {
+		r.clipVariantFailed = true
+		return nil
+	}
+	r.textClipVS, r.textClipFS, r.textClipP = vs, fs, pl
+	return pl
+}
+
 func (r *Renderer) Close() {
 	if r == nil {
 		return
@@ -183,6 +236,17 @@ func (r *Renderer) Close() {
 		}
 		if r.textFS != nil {
 			r.d.ReleaseShader(r.textFS)
+		}
+		if r.rectClipP != nil {
+			r.d.ReleasePipeline(r.rectClipP)
+		}
+		if r.textClipP != nil {
+			r.d.ReleasePipeline(r.textClipP)
+		}
+		for _, sh := range []*Shader{r.rectClipVS, r.rectClipFS, r.textClipVS, r.textClipFS} {
+			if sh != nil {
+				r.d.ReleaseShader(sh)
+			}
 		}
 		if r.sampler != nil {
 			r.d.ReleaseSampler(r.sampler)
@@ -442,15 +506,16 @@ func (r *Renderer) addRect(x, y, w, h float32, p *graphics.Paint) {
 		return
 	}
 	x, y, w, h = r.TransformRect(x, y, w, h)
+	base, count := r.clipBase, r.clipCount
 	if p != nil && p.Style() != 0 && p.StrokeWidth() > 0 {
 		sw := p.StrokeWidth()
-		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: sw, color: paintRGBA(p)})
-		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y + h - sw, w: w, h: sw, color: paintRGBA(p)})
-		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: sw, h: h, color: paintRGBA(p)})
-		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x + w - sw, y: y, w: sw, h: h, color: paintRGBA(p)})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: sw, color: paintRGBA(p), clipBase: base, clipCount: count})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y + h - sw, w: w, h: sw, color: paintRGBA(p), clipBase: base, clipCount: count})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: sw, h: h, color: paintRGBA(p), clipBase: base, clipCount: count})
+		r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x + w - sw, y: y, w: sw, h: h, color: paintRGBA(p), clipBase: base, clipCount: count})
 		return
 	}
-	r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: h, color: paintRGBA(p)})
+	r.cmds = append(r.cmds, frameCmd{kind: cmdRect, x: x, y: y, w: w, h: h, color: paintRGBA(p), clipBase: base, clipCount: count})
 }
 
 func (r *Renderer) addSDF(x, y, w, h, radius float32, p *graphics.Paint) {
@@ -523,6 +588,7 @@ func (r *Renderer) stampTexClip(c *frameCmd, p *graphics.Paint) {
 	} else {
 		c.clipMaxX, c.clipMaxY = r.width, r.height
 	}
+	c.clipBase, c.clipCount = r.clipBase, r.clipCount
 	if p != nil && p.HasColorMatrix() {
 		c.matrix = p.ColorMatrix()
 		c.hasMatrix = true
@@ -837,6 +903,33 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 		var err error
 		switch c.kind {
 		case cmdRect:
+			if c.clipCount > 0 {
+				if pl := r.rectClipPipeline(); pl != nil {
+					sdlBindGraphicsPipeline(pass, pl.handle)
+					vb, err = r.rectClipVertices(c)
+					if err == nil {
+						u := []float32{c.x + c.w/2, c.y + c.h/2, c.w, c.h, float32(sw), float32(sh), 0, 0}
+						sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+						// rectclip.frag uniforms: color, color2,
+						// blendMode, shapeType, gradientType, pad,
+						// screenSize, clipEnabled, pad2, clipPlanes[24]
+						// (96 floats) = 108 floats total.
+						fu := make([]float32, 108)
+						copy(fu[0:4], c.color[:])
+						copy(fu[4:8], c.color[:])
+						fu[12], fu[13] = float32(sw), float32(sh)
+						fu[14] = 1 // clipEnabled
+						for i, pln := range r.clipTable {
+							if i >= 24 {
+								break
+							}
+							fu[16+i*4], fu[17+i*4], fu[18+i*4] = pln[0], pln[1], pln[2]
+						}
+						sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
+					}
+					break
+				}
+			}
 			vb, err = r.rectVertices(c)
 			if err == nil {
 				u := []float32{c.x + c.w/2, c.y + c.h/2, c.w, c.h, float32(sw), float32(sh), 0, 0}
@@ -845,6 +938,42 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
 			}
 		case cmdTex:
+			if c.clipCount > 0 {
+				if pl := r.textClipPipeline(); pl != nil {
+					sdlBindGraphicsPipeline(pass, pl.handle)
+					vb, err = r.texClipVertices(c)
+					if err == nil {
+						b := textureSamplerBinding{texture: c.tex.handle, sampler: r.sampler.handle}
+						sdlBindGPUFragmentSamplers(pass, 0, &b, 1)
+						u2 := []float32{float32(sw), float32(sh), 1, 0}
+						sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u2[0]), uint32(len(u2)*4))
+						// textclip.frag: text.frag's 24 floats +
+						// clipPlanes[24] (96) = 120 floats.
+						fu := make([]float32, 120)
+						fu[0], fu[1] = float32(sw), float32(sh)
+						fu[2] = 1 // clipEnabled (rect test + planes)
+						if c.hasMatrix {
+							fu[3] = 1
+							m := c.matrix
+							copy(fu[4:8], m[0:4])
+							copy(fu[8:12], m[5:9])
+							copy(fu[12:16], m[10:14])
+							copy(fu[16:20], m[15:19])
+							fu[20], fu[21], fu[22], fu[23] = m[4], m[9], m[14], m[19]
+						}
+						for i, pln := range r.clipTable {
+							if i >= 24 {
+								break
+							}
+							fu[24+i*4], fu[25+i*4], fu[26+i*4] = pln[0], pln[1], pln[2]
+						}
+						sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
+					}
+					// Keep variant bound through the draw below.
+					cur = 255
+					break
+				}
+			}
 			vb, err = r.texVertices(c)
 			if err == nil {
 				b := textureSamplerBinding{texture: c.tex.handle, sampler: r.sampler.handle}
@@ -910,6 +1039,30 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 	r.clipBase, r.clipCount = 0, 0
 	r.clipPlanesLive = false
 	return nil
+}
+
+// rectClipVertices is rectclip's layout: pos2 + clipRange2 per vertex.
+func (r *Renderer) rectClipVertices(c *frameCmd) (*Buffer, error) {
+	b, n := float32(c.clipBase), float32(c.clipCount)
+	q := []float32{
+		-0.5, -0.5, b, n, 0.5, -0.5, b, n, 0.5, 0.5, b, n,
+		-0.5, -0.5, b, n, 0.5, 0.5, b, n, -0.5, 0.5, b, n,
+	}
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&q[0])), len(q)*4))
+}
+
+// texClipVertices is textclip's layout: text's 12 floats + clipRange2.
+func (r *Renderer) texClipVertices(c *frameCmd) (*Buffer, error) {
+	b, n := float32(c.clipBase), float32(c.clipCount)
+	q := []float32{
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+		c.x + c.w, c.y, 1, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+		c.x, c.y + c.h, 0, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY, b, n,
+	}
+	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&q[0])), len(q)*4))
 }
 
 func (r *Renderer) rectVertices(c *frameCmd) (*Buffer, error) {

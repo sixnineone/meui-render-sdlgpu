@@ -14,7 +14,7 @@ github.com/sixnineone/meui v0.9.39 h1:L4o6TOMiYKLbFIkC3C1l1H0mgYKPdEVm9DZQE0tsjn
 github.com/sixnineone/meui v0.9.39/go.mod h1:OaI8NncQcEtM/abc6sOnbSYcfhUTaIt0/C1EjB4SR3s=
 github.com/sixnineone/meui-sdl v0.1.5 h1:j7mnIH/4duBDLW1FB1NRea8Eqbw3UphRWe1D1mmdi1s=
 github.com/sixnineone/meui-sdl v0.1.5/go.mod h1:ZOLw1iWMK+aJINch2nIGwNOEhwHMVZNuqH5SZzRrvsg=
-github.com/sixnineone/meui-shaders v0.4.1 h1:ZYC4xlunoJ54ofviRMsAk3uKJBlhHTPMcTe6u5qeTBc=
-github.com/sixnineone/meui-shaders v0.4.1/go.mod h1:YW61mmFneTmBLQOZzk7LtyHQ5+U7XJuX6UOC8yREvXY=
+github.com/sixnineone/meui-shaders v0.4.5 h1:rtEjcSSvDqDCC5RVaACOnPwOgJ7avVi+oZm0qFW+YZo=
+github.com/sixnineone/meui-shaders v0.4.5/go.mod h1:YW61mmFneTmBLQOZzk7LtyHQ5+U7XJuX6UOC8yREvXY=
 golang.org/x/image v0.41.0 h1:8wS72eGJMJaBxK6okTzd4WaXumUlTVlb753MlsSvTCo=
 golang.org/x/image v0.41.0/go.mod h1:uIc348UZMSvS5Z65CVZ7iDPaNobNFEPeJ4kbqTOszmA=

@@ -391,3 +391,106 @@ func TestTexRectClip(t *testing.T) {
 		t.Fatalf("right=%08x, want clipped to transparent", at(48, 32))
 	}
 }
+
+// Clip planes on the rect pipeline (rectclip variant): a plain
+// DrawRect under a diamond ClipPath must be plane-clipped.
+func TestRectClipPathPlanes(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("rect-clip", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	red := graphics.NewPaint()
+	red.SetColor(0xFFFF0000)
+	diamond := graphics.NewPath()
+	diamond.MoveTo(graphics.Point{X: 32, Y: 2})
+	diamond.LineTo(graphics.Point{X: 62, Y: 32})
+	diamond.LineTo(graphics.Point{X: 32, Y: 62})
+	diamond.LineTo(graphics.Point{X: 2, Y: 32})
+	diamond.Close()
+
+	img, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		if ok := c.ClipPath(diamond); !ok {
+			t.Error("ClipPath returned false for convex diamond")
+		}
+		c.DrawRect(graphics.Rect{X: 0, Y: 0, Width: 64, Height: 64}, red)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("clipVariantFailed=%v rectClipP=%v clipCountNow=%d", r.clipVariantFailed, r.rectClipP != nil, r.clipCount)
+	px := img.Pixels()
+	at := func(x, y int) uint32 { return px[y*64+x] }
+	if at(32, 32)>>16&0xFF < 200 {
+		t.Fatalf("rect center=%08x, want red", at(32, 32))
+	}
+	if at(4, 4) != 0 {
+		t.Fatalf("rect corner=%08x, want plane-clipped transparent", at(4, 4))
+	}
+	if at(6, 6) != 0 {
+		t.Fatalf("rect edge-outside=%08x, want plane-clipped", at(6, 6))
+	}
+}
+
+// Clip planes on the text pipeline (textclip variant): a diamond
+// ClipPath must restrict an image draw.
+func TestTexClipPathPlanes(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("tex-clipplanes", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	img2 := graphics.NewImage([]uint32{0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000}, 2, 2)
+	diamond := graphics.NewPath()
+	diamond.MoveTo(graphics.Point{X: 32, Y: 2})
+	diamond.LineTo(graphics.Point{X: 62, Y: 32})
+	diamond.LineTo(graphics.Point{X: 32, Y: 62})
+	diamond.LineTo(graphics.Point{X: 2, Y: 32})
+	diamond.Close()
+
+	out, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		if ok := c.ClipPath(diamond); !ok {
+			t.Error("ClipPath returned false for convex diamond")
+		}
+		c.DrawImageInRect(img2, graphics.Rect{X: 0, Y: 0, Width: 64, Height: 64}, nil, graphics.NewPaint())
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := out.Pixels()
+	at := func(x, y int) uint32 { return px[y*64+x] }
+	if at(32, 32)>>16&0xFF < 200 {
+		t.Fatalf("tex center=%08x, want red", at(32, 32))
+	}
+	if at(4, 4) != 0 {
+		t.Fatalf("tex corner=%08x, want plane-clipped transparent", at(4, 4))
+	}
+}
