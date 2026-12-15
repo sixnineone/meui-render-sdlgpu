@@ -79,6 +79,10 @@ type frameCmd struct {
 	// Clip state stamped at record time (device space).
 	clipMinX, clipMinY, clipMaxX, clipMaxY float32
 	clipBase, clipCount                    int
+	// Colour-matrix filter for textured draws (text.frag hasMatrix):
+	// the shader transforms texels; tint stays unfiltered then.
+	matrix    [20]float32
+	hasMatrix bool
 }
 
 // NewRenderer creates the device, claims the window and builds the three
@@ -506,6 +510,36 @@ func (r *Renderer) DrawDashedLine(x1, y1, x2, y2 float32, dash []float32, phase 
 	r.DrawLine(x1, y1, x2, y2, p)
 }
 func (r *Renderer) DrawPath(path *graphics.Path, p *graphics.Paint) {}
+
+// stampTexClip fills a cmdTex's clip rect (device space) and colour
+// matrix from the paint, returning the unfiltered tint (the shader
+// applies the matrix to texels; pre-filtering the tint would double
+// the filter). Glyph coverage is unaffected by the matrix path for
+// the common grayscale-equivalent filters.
+func (r *Renderer) stampTexClip(c *frameCmd, p *graphics.Paint) {
+	if r.hasClip {
+		c.clipMinX, c.clipMinY = r.clip.X, r.clip.Y
+		c.clipMaxX, c.clipMaxY = r.clip.X+r.clip.Width, r.clip.Y+r.clip.Height
+	} else {
+		c.clipMaxX, c.clipMaxY = r.width, r.height
+	}
+	if p != nil && p.HasColorMatrix() {
+		c.matrix = p.ColorMatrix()
+		c.hasMatrix = true
+	}
+}
+
+func rawTint(p *graphics.Paint) [4]float32 {
+	if p == nil {
+		return [4]float32{1, 1, 1, 1}
+	}
+	a := float32(1)
+	if p.GlobalAlpha() >= 0 {
+		a = p.GlobalAlpha()
+	}
+	return colorToRGBA(p.Color(), a)
+}
+
 func (r *Renderer) DrawImage(img *graphics.Image, rect graphics.Rect, p *graphics.Paint) {
 	if img == nil || img.Width() <= 0 || img.Height() <= 0 {
 		return
@@ -515,7 +549,9 @@ func (r *Renderer) DrawImage(img *graphics.Image, rect graphics.Rect, p *graphic
 		return
 	}
 	x, y, w, h := r.TransformRect(rect.X, rect.Y, rect.Width, rect.Height)
-	r.cmds = append(r.cmds, frameCmd{kind: cmdTex, x: x, y: y, w: w, h: h, tex: tex, color: [4]float32{1, 1, 1, 1}})
+	cmd := frameCmd{kind: cmdTex, x: x, y: y, w: w, h: h, tex: tex, color: rawTint(p)}
+	r.stampTexClip(&cmd, p)
+	r.cmds = append(r.cmds, cmd)
 }
 func (r *Renderer) DrawText(text string, x, y float32, f graphics.Font, p *graphics.Paint) {
 	r.drawText(text, x, y, f, p)
@@ -626,7 +662,9 @@ func (r *Renderer) drawText(text string, x, y float32, f graphics.Font, p *graph
 	if err != nil {
 		return
 	}
-	r.cmds = append(r.cmds, frameCmd{kind: cmdTex, x: x, y: y, w: float32(tw), h: float32(th), tex: tex, color: [4]float32{1, 1, 1, 1}})
+	cmd := frameCmd{kind: cmdTex, x: x, y: y, w: float32(tw), h: float32(th), tex: tex, color: rawTint(p)}
+	r.stampTexClip(&cmd, p)
+	r.cmds = append(r.cmds, cmd)
 }
 
 func (r *Renderer) textTexture(text string, f graphics.Font, col [4]float32) (*Texture, int, int, error) {
@@ -811,9 +849,29 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 			if err == nil {
 				b := textureSamplerBinding{texture: c.tex.handle, sampler: r.sampler.handle}
 				sdlBindGPUFragmentSamplers(pass, 0, &b, 1)
-				u := []float32{float32(sw), float32(sh), 0, 0}
-				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
-				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&u[0]), uint32(len(u)*4))
+				u2 := []float32{float32(sw), float32(sh), 0, 0}
+				sdlPushGPUVertexUniformData(cmd, 0, unsafe.Pointer(&u2[0]), uint32(len(u2)*4))
+				// text.frag uniforms: screenSize, clipEnabled,
+				// hasMatrix, colorMatrix[5]. clipEnabled when a rect
+				// clip (or plane clip bounds) restricts this quad.
+				fu := make([]float32, 24)
+				fu[0], fu[1] = float32(sw), float32(sh)
+				if c.clipMaxX < float32(sw) || c.clipMaxY < float32(sh) || c.clipMinX > 0 || c.clipMinY > 0 {
+					fu[2] = 1 // clipEnabled (rect test in shader)
+				}
+				if c.hasMatrix {
+					fu[3] = 1
+					// Repack core [20]float32 (offset interleaved per
+					// row) into the shader's vec4-row + offset-vec4
+					// layout (same packing as render-gl's UBO).
+					m := c.matrix
+					copy(fu[4:8], m[0:4])
+					copy(fu[8:12], m[5:9])
+					copy(fu[12:16], m[10:14])
+					copy(fu[16:20], m[15:19])
+					fu[20], fu[21], fu[22], fu[23] = m[4], m[9], m[14], m[19]
+				}
+				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
 			}
 		}
 		if err == nil && vb != nil {
@@ -910,12 +968,12 @@ func (r *Renderer) sdfBatchVertices(cmds []frameCmd, sw, sh float32) (*Buffer, i
 
 func (r *Renderer) texVertices(c *frameCmd) (*Buffer, error) {
 	q := []float32{
-		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-		c.x + c.w, c.y, 1, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-		c.x, c.y + c.h, 0, 1, c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+		c.x + c.w, c.y, 1, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+		c.x, c.y, 0, 0, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+		c.x + c.w, c.y + c.h, 1, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+		c.x, c.y + c.h, 0, 1, c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
 	}
 	return r.d.NewBuffer(1, unsafe.Slice((*byte)(unsafe.Pointer(&q[0])), len(q)*4))
 }

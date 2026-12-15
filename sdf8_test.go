@@ -7,6 +7,7 @@ import (
 
 	"github.com/sixnineone/meui-shaders"
 	"github.com/sixnineone/meui/graphics"
+	"github.com/sixnineone/meui/graphics/enums/pathop"
 )
 
 // drawSDFRectToTexture mirrors Device.DrawSDFRect but renders into
@@ -307,5 +308,86 @@ func TestSDFColorMatrixFilter(t *testing.T) {
 	r8, g8, b8 := uint8(c>>16), uint8(c>>8), uint8(c)
 	if r8 != g8 || g8 != b8 || r8 < 40 || r8 > 80 {
 		t.Fatalf("filtered center=%08x, want gray ~(54,54,54)", c)
+	}
+}
+
+// Colour matrix on textured draws (text.frag hasMatrix path): a red
+// image under a grayscale matrix paint must render gray.
+func TestTexColorMatrixFilter(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("tex-filter", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	// 2x2 all-red image.
+	img := graphics.NewImage([]uint32{0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000}, 2, 2)
+	paint := graphics.NewPaint()
+	paint.SetColorMatrix(graphics.GrayscaleColorMatrix())
+	out, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		c.DrawImageInRect(img, graphics.Rect{X: 8, Y: 8, Width: 48, Height: 48}, nil, paint)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := out.Pixels()
+	c := px[32*64+32]
+	r8, g8, b8 := uint8(c>>16), uint8(c>>8), uint8(c)
+	if r8 != g8 || g8 != b8 || r8 < 40 || r8 > 80 {
+		t.Fatalf("filtered image center=%08x, want gray ~(54,54,54)", c)
+	}
+}
+
+// Rect clip on textured draws: clip to left half; right half of the
+// image must be discarded by the shader rect test.
+func TestTexRectClip(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("tex-clip", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	img := graphics.NewImage([]uint32{0xFFFF0000, 0xFFFF0000, 0xFFFF0000, 0xFFFF0000}, 2, 2)
+	paint := graphics.NewPaint()
+	out, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		c.ClipRect(graphics.Rect{X: 0, Y: 0, Width: 32, Height: 64}, pathop.Intersect, false)
+		c.DrawImageInRect(img, graphics.Rect{X: 0, Y: 8, Width: 64, Height: 48}, nil, paint)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := out.Pixels()
+	at := func(x, y int) uint32 { return px[y*64+x] }
+	if at(16, 32)>>16&0xFF < 200 {
+		t.Fatalf("left=%08x, want red inside clip", at(16, 32))
+	}
+	if at(48, 32) != 0 {
+		t.Fatalf("right=%08x, want clipped to transparent", at(48, 32))
 	}
 }
