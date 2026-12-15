@@ -212,3 +212,100 @@ func TestSDFBatchedOffscreenControl(t *testing.T) {
 		t.Fatalf("batched SDF produced no red at center: %08x", center)
 	}
 }
+
+// Clip planes (RENDER-4 plumbing): a diamond clip path must restrict
+// the SDF quad to the diamond interior on the sdf8 path.
+func TestSDFClipPathPlanes(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("sdf-clip", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	red := graphics.NewPaint()
+	red.SetColor(0xFFFF0000)
+	diamond := graphics.NewPath()
+	diamond.MoveTo(graphics.Point{X: 32, Y: 2})
+	diamond.LineTo(graphics.Point{X: 62, Y: 32})
+	diamond.LineTo(graphics.Point{X: 32, Y: 62})
+	diamond.LineTo(graphics.Point{X: 2, Y: 32})
+	diamond.Close()
+
+	img, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		if ok := c.ClipPath(diamond); !ok {
+			t.Error("ClipPath returned false for convex diamond")
+		}
+		c.DrawRoundedRect(graphics.Rect{X: 0, Y: 0, Width: 64, Height: 64}, 0, 0, red)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := img.Pixels()
+	at := func(x, y int) uint32 { return px[y*64+x] }
+	if at(32, 32)>>16&0xFF < 200 {
+		t.Fatalf("diamond center=%08x, want opaque red", at(32, 32))
+	}
+	if at(4, 4) != 0 {
+		t.Fatalf("corner=%08x, want clipped to transparent", at(4, 4))
+	}
+	// (32,4) is inside (just below the top vertex); (6,6) is outside
+	// the upper-left edge (edge x range at y=6 is ~28..36).
+	if at(6, 6) != 0 {
+		t.Fatalf("edge-outside=%08x, want clipped", at(6, 6))
+	}
+	if at(32, 4)>>16&0xFF < 200 {
+		t.Fatalf("near-top=%08x, want red (inside diamond)", at(32, 4))
+	}
+}
+
+// Colour-matrix filters (RENDER-3 plumbing): a grayscale-filtered
+// paint must render gray through paintRGBA's FilteredColor path.
+func TestSDFColorMatrixFilter(t *testing.T) {
+	d, err := New(false)
+	if err != nil {
+		t.Skipf("SDL GPU unavailable: %v", err)
+	}
+	defer d.Close()
+	win := d.CreateWindow("sdf-filter", 64, 64)
+	if win == nil {
+		t.Skip("no window")
+	}
+	defer d.DestroyWindow(win)
+	if err := d.Claim(win); err != nil {
+		t.Skipf("claim: %v", err)
+	}
+	r, err := NewRendererForDevice(d, win, 64, 64)
+	if err != nil {
+		t.Skipf("renderer: %v", err)
+	}
+	defer r.Close()
+
+	red := graphics.NewPaint()
+	red.SetColor(0xFFFF0000)
+	red.SetColorMatrix(graphics.GrayscaleColorMatrix())
+	img, err := r.RenderOffscreen(64, 64, func(c *graphics.Canvas) {
+		c.DrawRoundedRect(graphics.Rect{X: 8, Y: 8, Width: 48, Height: 48}, 0, 0, red)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := img.Pixels()
+	c := px[32*64+32]
+	r8, g8, b8 := uint8(c>>16), uint8(c>>8), uint8(c)
+	if r8 != g8 || g8 != b8 || r8 < 40 || r8 > 80 {
+		t.Fatalf("filtered center=%08x, want gray ~(54,54,54)", c)
+	}
+}
