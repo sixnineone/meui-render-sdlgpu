@@ -1,31 +1,31 @@
 status=success
-Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
-Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble InRelease
-Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
-Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
-Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
 Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
-Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
-Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
-Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
-Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
-Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
-Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
-Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
-Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
-Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
-Get:16 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
-Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
-Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1291 kB]
-Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [274 kB]
-Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
-Get:24 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [947 kB]
-Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
-Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
-Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
-Get:25 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [870 kB]
-Get:26 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
-Fetched 14.5 MB in 1s (11.4 MB/s)
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [870 kB]
+Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [947 kB]
+Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1291 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [274 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+Fetched 14.5 MB in 1s (9977 kB/s)
 Reading package lists...
 Reading package lists...
 Building dependency tree...
@@ -47,37 +47,37 @@ The following NEW packages will be installed:
   xtrans-dev
 The following packages will be upgraded:
   libxi6
-1 upgraded, 23 newly installed, 0 to remove and 178 not upgraded.
+1 upgraded, 23 newly installed, 0 to remove and 175 not upgraded.
 Need to get 33.2 MB of archives.
 After this operation, 155 MB of additional disk space will be used.
-Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
-Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 build-essential amd64 12.10ubuntu1 [4928 B]
-Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libjsoncpp25 amd64 1.9.5-6build1 [82.8 kB]
-Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 librhash0 amd64 1.4.3-3build1 [129 kB]
-Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 cmake-data all 3.28.3-1build7 [2155 kB]
-Get:6 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 cmake amd64 3.28.3-1build7 [11.2 MB]
-Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libpthread-stubs0-dev amd64 0.4-1build3 [4746 B]
-Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xorg-sgml-doctools all 1:1.11-1.1 [10.9 kB]
-Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 x11proto-dev all 2023.2-1 [602 kB]
-Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxau-dev amd64 1:1.0.9-1build6 [9570 B]
-Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxdmcp-dev amd64 1:1.1.3-0ubuntu6 [26.5 kB]
-Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xtrans-dev all 1.4.0-1 [68.9 kB]
-Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcb1-dev amd64 1.15-1ubuntu2 [85.8 kB]
-Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-dev amd64 2:1.8.7-1ubuntu0.1 [732 kB]
-Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxrender-dev amd64 1:0.9.10-1.1ubuntu0.1 [26.3 kB]
-Get:16 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxfixes-dev amd64 1:6.0.0-2build1 [12.1 kB]
-Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxcursor-dev amd64 1:1.2.1-1build1 [31.8 kB]
-Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxext-dev amd64 2:1.3.4-1build2 [83.5 kB]
-Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 libxi6 amd64 2:1.8.1-1ubuntu0.2 [34.0 kB]
-Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 libxi-dev amd64 2:1.8.1-1ubuntu0.2 [195 kB]
-Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxrandr-dev amd64 2:1.5.2-2build1 [26.4 kB]
-Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxss-dev amd64 1:1.2.3-1build3 [12.1 kB]
-Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxtst-dev amd64 2:1.2.3-1.1ubuntu0.1 [15.8 kB]
-Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 mesa-vulkan-drivers amd64 25.2.8-0ubuntu0.24.04.5 [17.5 MB]
-Get:25 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 ninja-build amd64 1.11.1-2 [129 kB]
-Fetched 33.2 MB in 0s (118 MB/s)
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 build-essential amd64 12.10ubuntu1 [4928 B]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjsoncpp25 amd64 1.9.5-6build1 [82.8 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 librhash0 amd64 1.4.3-3build1 [129 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 cmake-data all 3.28.3-1build7 [2155 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 cmake amd64 3.28.3-1build7 [11.2 MB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libpthread-stubs0-dev amd64 0.4-1build3 [4746 B]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xorg-sgml-doctools all 1:1.11-1.1 [10.9 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 x11proto-dev all 2023.2-1 [602 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxau-dev amd64 1:1.0.9-1build6 [9570 B]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxdmcp-dev amd64 1:1.1.3-0ubuntu6 [26.5 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xtrans-dev all 1.4.0-1 [68.9 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb1-dev amd64 1.15-1ubuntu2 [85.8 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-dev amd64 2:1.8.7-1ubuntu0.1 [732 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxrender-dev amd64 1:0.9.10-1.1ubuntu0.1 [26.3 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxfixes-dev amd64 1:6.0.0-2build1 [12.1 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcursor-dev amd64 1:1.2.1-1build1 [31.8 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxext-dev amd64 2:1.3.4-1build2 [83.5 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 libxi6 amd64 2:1.8.1-1ubuntu0.2 [34.0 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 libxi-dev amd64 2:1.8.1-1ubuntu0.2 [195 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxrandr-dev amd64 2:1.5.2-2build1 [26.4 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxss-dev amd64 1:1.2.3-1build3 [12.1 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libxtst-dev amd64 2:1.2.3-1.1ubuntu0.1 [15.8 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 mesa-vulkan-drivers amd64 25.2.8-0ubuntu0.24.04.5 [17.5 MB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 ninja-build amd64 1.11.1-2 [129 kB]
+Fetched 33.2 MB in 1s (29.0 MB/s)
 Selecting previously unselected package build-essential.
-(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 216822 files and directories currently installed.)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
 Preparing to unpack .../00-build-essential_12.10ubuntu1_amd64.deb ...
 Unpacking build-essential (12.10ubuntu1) ...
 Selecting previously unselected package libjsoncpp25:amd64.
@@ -704,7 +704,7 @@ Call Stack (most recent call first):
 -- 
 -- SDL3 was configured with the following options:
 -- 
--- Platform: Linux-7.0.0-1018-aws
+-- Platform: Linux-7.0.0-1020-azure
 -- 64-bit:   TRUE
 -- Compiler: /usr/bin/cc
 -- Revision: SDL-3.4.2-release-3.4.2
@@ -843,8 +843,8 @@ Call Stack (most recent call first):
 -- were installed, then make sure you have set the
 -- CMAKE_C_FLAGS and CMAKE_PREFIX_PATH CMake variables correctly.
 -- 
--- Configuring done (27.3s)
--- Generating done (0.1s)
+-- Configuring done (20.2s)
+-- Generating done (0.2s)
 CMake Warning:
   Manually-specified variables were not used by the project:
 
@@ -853,548 +853,548 @@ CMake Warning:
 
 -- Build files have been written to: /home/runner/work/meui-render-sdlgpu/meui-render-sdlgpu/sdl-build
 [0/2] Re-checking globbed directories...
-[1/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_log.c.o
-[2/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_atan2.c.o
-[3/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_exp.c.o
-[4/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_fmod.c.o
-[5/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_log10.c.o
-[6/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_rem_pio2.c.o
-[7/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_cos.c.o
-[8/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_sin.c.o
-[9/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_tan.c.o
-[10/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_pow.c.o
-[11/547] Building C object CMakeFiles/SDL3-shared.dir/cmake_pch.h.gch
-[12/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_sqrt.c.o
+[1/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_log10.c.o
+[2/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_log.c.o
+[3/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_fmod.c.o
+[4/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_atan2.c.o
+[5/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_exp.c.o
+[6/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_cos.c.o
+[7/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_sqrt.c.o
+[8/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_rem_pio2.c.o
+[9/547] Building C object CMakeFiles/SDL3-shared.dir/cmake_pch.h.gch
+[10/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_sin.c.o
+[11/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/e_pow.c.o
+[12/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_atan.c.o
 [13/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_rem_pio2.c.o
-[14/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_atan.c.o
-[15/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_cos.c.o
+[14/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/k_tan.c.o
+[15/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_copysign.c.o
 [16/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_floor.c.o
 [17/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_fabs.c.o
-[18/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_copysign.c.o
+[18/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_cos.c.o
 [19/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isinff.c.o
-[20/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isnan.c.o
-[21/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isinf.c.o
-[22/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_sin.c.o
-[23/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_scalbn.c.o
-[24/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isnanf.c.o
-[25/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_modf.c.o
-[26/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_error.c.o
-[27/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL.c.o
-[28/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_assert.c.o
-[29/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_list.c.o
-[30/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_guid.c.o
+[20/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isinf.c.o
+[21/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isnan.c.o
+[22/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_isnanf.c.o
+[23/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_modf.c.o
+[24/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_scalbn.c.o
+[25/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_assert.c.o
+[26/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_guid.c.o
+[27/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_error.c.o
+[28/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL.c.o
+[29/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_tan.c.o
+[30/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_list.c.o
 [31/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_hints.c.o
 [32/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_hashtable.c.o
-[33/547] Building C object CMakeFiles/SDL3-shared.dir/src/atomic/SDL_atomic.c.o
+[33/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_sin.c.o
 [34/547] Building C object CMakeFiles/SDL3-shared.dir/src/atomic/SDL_spinlock.c.o
-[35/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_utils.c.o
-[36/547] Building C object CMakeFiles/SDL_uclibc.dir/src/libm/s_tan.c.o
-[37/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audiodev.c.o
-[38/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_log.c.o
+[35/547] Building C object CMakeFiles/SDL3-shared.dir/src/atomic/SDL_atomic.c.o
+[36/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audiodev.c.o
+[37/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_log.c.o
+[38/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_utils.c.o
 [39/547] Building C object CMakeFiles/SDL3-shared.dir/src/SDL_properties.c.o
 [40/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audioqueue.c.o
 [41/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_mixer.c.o
 [42/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audioresample.c.o
 [43/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/SDL_core_unsupported.c.o
-[44/547] Building C object CMakeFiles/SDL3-shared.dir/src/cpuinfo/SDL_cpuinfo.c.o
+[44/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audio.c.o
 [45/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audiotypecvt.c.o
-[46/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audio.c.o
-[47/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_clipboardevents.c.o
-[48/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_categories.c.o
-[49/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_displayevents.c.o
-[50/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_wave.c.o
-[51/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/SDL_camera.c.o
+[46/547] Building C object CMakeFiles/SDL3-shared.dir/src/cpuinfo/SDL_cpuinfo.c.o
+[47/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_categories.c.o
+[48/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_wave.c.o
+[49/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_clipboardevents.c.o
+[50/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_displayevents.c.o
+[51/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_eventwatch.c.o
 [52/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_dropevents.c.o
-[53/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_eventwatch.c.o
+[53/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/SDL_camera.c.o
 [54/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keysym_to_keycode.c.o
-[55/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keysym_to_scancode.c.o
-[56/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keymap.c.o
+[55/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keymap.c.o
+[56/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keysym_to_scancode.c.o
 [57/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_keyboard.c.o
 [58/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_quit.c.o
-[59/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audiocvt.c.o
-[60/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_scancode_tables.c.o
-[61/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_events.c.o
-[62/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_pen.c.o
+[59/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_scancode_tables.c.o
+[60/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_pen.c.o
+[61/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/SDL_audiocvt.c.o
+[62/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_events.c.o
 [63/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/imKStoUCS.c.o
 [64/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_windowevents.c.o
 [65/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_touch.c.o
-[66/547] Building C object CMakeFiles/SDL3-shared.dir/src/filesystem/SDL_filesystem.c.o
-[67/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_mouse.c.o
+[66/547] Building C object CMakeFiles/SDL3-shared.dir/src/events/SDL_mouse.c.o
+[67/547] Building C object CMakeFiles/SDL3-shared.dir/src/filesystem/SDL_filesystem.c.o
 [68/547] Building C object CMakeFiles/SDL3-shared.dir/src/hidapi/SDL_hidapi.c.o
-[69/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/SDL_haptic.c.o
-[70/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/SDL_asyncio.c.o
-[71/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/generic/SDL_asyncio_generic.c.o
-[72/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/SDL_iostream.c.o
-[73/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_steam_virtual_gamepad.c.o
+[69/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/SDL_asyncio.c.o
+[70/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/generic/SDL_asyncio_generic.c.o
+[71/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/SDL_haptic.c.o
+[72/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_steam_virtual_gamepad.c.o
+[73/547] Building C object CMakeFiles/SDL3-shared.dir/src/io/SDL_iostream.c.o
 [74/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/controller_type.c.o
 [75/547] Building C object CMakeFiles/SDL3-shared.dir/src/locale/SDL_locale.c.o
 [76/547] Building C object CMakeFiles/SDL3-shared.dir/src/main/SDL_main_callbacks.c.o
 [77/547] Building C object CMakeFiles/SDL3-shared.dir/src/main/SDL_runapp.c.o
 [78/547] Building C object CMakeFiles/SDL3-shared.dir/src/misc/SDL_libusb.c.o
-[79/547] Building C object CMakeFiles/SDL3-shared.dir/src/misc/SDL_url.c.o
-[80/547] Building C object CMakeFiles/SDL3-shared.dir/src/power/SDL_power.c.o
-[81/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_render_unsupported.c.o
-[82/547] Building C object CMakeFiles/SDL3-shared.dir/src/gpu/SDL_gpu.c.o
+[79/547] Building C object CMakeFiles/SDL3-shared.dir/src/power/SDL_power.c.o
+[80/547] Building C object CMakeFiles/SDL3-shared.dir/src/misc/SDL_url.c.o
+[81/547] Building C object CMakeFiles/SDL3-shared.dir/src/gpu/SDL_gpu.c.o
+[82/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_render_unsupported.c.o
 [83/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d/SDL_render_d3d.c.o
-[84/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d/SDL_shaders_d3d.c.o
-[85/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_yuv_sw.c.o
+[84/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_yuv_sw.c.o
+[85/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d/SDL_shaders_d3d.c.o
 [86/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d11/SDL_render_d3d11.c.o
-[87/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d11/SDL_shaders_d3d11.c.o
-[88/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d12/SDL_render_d3d12.c.o
+[87/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d12/SDL_render_d3d12.c.o
+[88/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d11/SDL_shaders_d3d11.c.o
 [89/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/direct3d12/SDL_shaders_d3d12.c.o
 [90/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/gpu/SDL_pipeline_gpu.c.o
-[91/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_gamepad.c.o
-[92/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/gpu/SDL_shaders_gpu.c.o
-[93/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/ngage/SDL_render_ngage.c.o
-[94/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengl/SDL_render_gl.c.o
-[95/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengl/SDL_shaders_gl.c.o
-[96/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_joystick.c.o
-[97/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/ps2/SDL_render_ps2.c.o
-[98/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengles2/SDL_shaders_gles2.c.o
-[99/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/psp/SDL_render_psp.c.o
-[100/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/gpu/SDL_render_gpu.c.o
-[101/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengles2/SDL_render_gles2.c.o
-[102/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_drawline.c.o
-[103/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendpoint.c.o
-[104/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_drawpoint.c.o
+[91/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/gpu/SDL_shaders_gpu.c.o
+[92/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/ngage/SDL_render_ngage.c.o
+[93/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengl/SDL_render_gl.c.o
+[94/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengl/SDL_shaders_gl.c.o
+[95/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/gpu/SDL_render_gpu.c.o
+[96/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_gamepad.c.o
+[97/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/SDL_joystick.c.o
+[98/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/ps2/SDL_render_ps2.c.o
+[99/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengles2/SDL_shaders_gles2.c.o
+[100/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/psp/SDL_render_psp.c.o
+[101/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendpoint.c.o
+[102/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/opengles2/SDL_render_gles2.c.o
+[103/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_drawpoint.c.o
+[104/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_drawline.c.o
 [105/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_render_sw.c.o
 [106/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vitagxm/SDL_render_vita_gxm.c.o
-[107/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_triangle.c.o
+[107/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vitagxm/SDL_render_vita_gxm_memory.c.o
 [108/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vitagxm/SDL_render_vita_gxm_tools.c.o
-[109/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vitagxm/SDL_render_vita_gxm_memory.c.o
+[109/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_render.c.o
 [110/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vulkan/SDL_shaders_vulkan.c.o
-[111/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/SDL_render.c.o
-[112/547] Building C object CMakeFiles/SDL3-shared.dir/src/sensor/SDL_sensor.c.o
-[113/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_crc16.c.o
+[111/547] Building C object CMakeFiles/SDL3-shared.dir/src/dynapi/SDL_dynapi.c.o
+[112/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_crc16.c.o
+[113/547] Building C object CMakeFiles/SDL3-shared.dir/src/sensor/SDL_sensor.c.o
 [114/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_crc32.c.o
 [115/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_getenv.c.o
 [116/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_iconv.c.o
-[117/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memcpy.c.o
-[118/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_malloc.c.o
-[119/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendline.c.o
-[120/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memmove.c.o
+[117/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_malloc.c.o
+[118/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memmove.c.o
+[119/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memcpy.c.o
+[120/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memset.c.o
 [121/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_mslibc.c.o
 [122/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_murmur3.c.o
-[123/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_memset.c.o
+[123/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_triangle.c.o
 [124/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_random.c.o
 [125/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_stdlib.c.o
-[126/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_strtokr.c.o
-[127/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vulkan/SDL_render_vulkan.c.o
-[128/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_string.c.o
+[126/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_qsort.c.o
+[127/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_strtokr.c.o
+[128/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/vulkan/SDL_render_vulkan.c.o
 [129/547] Building C object CMakeFiles/SDL3-shared.dir/src/storage/SDL_storage.c.o
-[130/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_qsort.c.o
-[131/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/SDL_thread.c.o
-[132/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendfillrect.c.o
-[133/547] Building C object CMakeFiles/SDL3-shared.dir/src/time/SDL_time.c.o
+[130/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/SDL_thread.c.o
+[131/547] Building C object CMakeFiles/SDL3-shared.dir/src/time/SDL_time.c.o
+[132/547] Building C object CMakeFiles/SDL3-shared.dir/src/timer/SDL_timer.c.o
+[133/547] Building C object CMakeFiles/SDL3-shared.dir/src/stdlib/SDL_string.c.o
 [134/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit.c.o
-[135/547] Building C object CMakeFiles/SDL3-shared.dir/src/timer/SDL_timer.c.o
-[136/547] Building C object CMakeFiles/SDL3-shared.dir/src/dynapi/SDL_dynapi.c.o
-[137/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_RLEaccel.c.o
+[135/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendfillrect.c.o
+[136/547] Building C object CMakeFiles/SDL3-shared.dir/src/render/software/SDL_blendline.c.o
+[137/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_1.c.o
 [138/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_copy.c.o
-[139/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_1.c.o
-[140/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_slow.c.o
-[141/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_bmp.c.o
-[142/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_clipboard.c.o
-[143/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_0.c.o
-[144/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_fillrect.c.o
-[145/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_egl.c.o
-[146/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_pixels.c.o
-[147/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_N.c.o
+[139/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_slow.c.o
+[140/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_0.c.o
+[141/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_RLEaccel.c.o
+[142/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_bmp.c.o
+[143/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_clipboard.c.o
+[144/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_egl.c.o
+[145/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_fillrect.c.o
+[146/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_rect.c.o
+[147/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_pixels.c.o
 [148/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_rotate.c.o
-[149/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_rect.c.o
+[149/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_N.c.o
 [150/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_stretch.c.o
-[151/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_A.c.o
-[152/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_video_unsupported.c.o
-[153/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_vulkan_utils.c.o
+[151/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_video_unsupported.c.o
+[152/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_vulkan_utils.c.o
+[153/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_surface.c.o
 [154/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/yuv2rgb/yuv_rgb_lsx.c.o
-[155/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_surface.c.o
-[156/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/yuv2rgb/yuv_rgb_sse.c.o
+[155/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_A.c.o
+[156/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_video.c.o
 [157/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/dummy/SDL_dummyaudio.c.o
-[158/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_yuv.c.o
-[159/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/disk/SDL_diskaudio.c.o
-[160/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/dummy/SDL_camera_dummy.c.o
-[161/547] Building C object CMakeFiles/SDL3-shared.dir/src/loadso/dlopen/SDL_sysloadso.c.o
-[162/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_video.c.o
-[163/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullevents.c.o
-[164/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullframebuffer.c.o
-[165/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/yuv2rgb/yuv_rgb_std.c.o
-[166/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullvideo.c.o
-[167/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_stb.c.o
-[168/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11clipboard.c.o
-[169/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/virtual/SDL_virtualjoystick.c.o
-[170/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11framebuffer.c.o
-[171/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11dyn.c.o
-[172/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11messagebox.c.o
-[173/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11events.c.o
-[174/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11opengles.c.o
-[175/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11opengl.c.o
+[158/547] Building C object CMakeFiles/SDL3-shared.dir/src/audio/disk/SDL_diskaudio.c.o
+[159/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/dummy/SDL_camera_dummy.c.o
+[160/547] Building C object CMakeFiles/SDL3-shared.dir/src/loadso/dlopen/SDL_sysloadso.c.o
+[161/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/yuv2rgb/yuv_rgb_sse.c.o
+[162/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullevents.c.o
+[163/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullframebuffer.c.o
+[164/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/virtual/SDL_virtualjoystick.c.o
+[165/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/dummy/SDL_nullvideo.c.o
+[166/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11clipboard.c.o
+[167/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_yuv.c.o
+[168/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11framebuffer.c.o
+[169/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11dyn.c.o
+[170/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11messagebox.c.o
+[171/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11events.c.o
+[172/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/yuv2rgb/yuv_rgb_std.c.o
+[173/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11opengl.c.o
+[174/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11keyboard.c.o
+[175/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11opengles.c.o
 [176/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11mouse.c.o
-[177/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11keyboard.c.o
-[178/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11settings.c.o
-[179/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11modes.c.o
-[180/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11shape.c.o
-[181/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11touch.c.o
-[182/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11pen.c.o
-[183/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11video.c.o
-[184/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xfixes.c.o
-[185/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11vulkan.c.o
-[186/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xsync.c.o
+[177/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11shape.c.o
+[178/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11pen.c.o
+[179/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11touch.c.o
+[180/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11settings.c.o
+[181/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11modes.c.o
+[182/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11video.c.o
+[183/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xfixes.c.o
+[184/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11vulkan.c.o
+[185/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xsync.c.o
+[186/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xinput2.c.o
 [187/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xtest.c.o
-[188/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11toolkit.c.o
-[189/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11xinput2.c.o
-[190/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11window.c.o
+[188/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_stb.c.o
+[189/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11window.c.o
+[190/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/SDL_x11toolkit.c.o
 [191/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_appid.c.o
 [192/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_fribidi.c.o
-[193/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/xsettings-client.c.o
-[194/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_libthai.c.o
-[195/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_gtk.c.o
-[196/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_poll.c.o
-[197/547] Building C object CMakeFiles/SDL3-shared.dir/src/tray/unix/SDL_tray.c.o
-[198/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/edid-parse.c.o
+[193/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_libthai.c.o
+[194/547] Building C object CMakeFiles/SDL3-shared.dir/src/tray/unix/SDL_tray.c.o
+[195/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/xsettings-client.c.o
+[196/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/x11/edid-parse.c.o
+[197/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_poll.c.o
+[198/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/unix/SDL_gtk.c.o
 [199/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_evdev_capabilities.c.o
-[200/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_threadprio.c.o
-[201/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/v4l2/SDL_camera_v4l2.c.o
-[202/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/linux/SDL_syshaptic.c.o
-[203/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_evdev.c.o
-[204/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_combined.c.o
-[205/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_8bitdo.c.o
-[206/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_evdev_kbd.c.o
-[207/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_gamecube.c.o
-[208/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_luna.c.o
+[200/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_evdev.c.o
+[201/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_evdev_kbd.c.o
+[202/547] Building C object CMakeFiles/SDL3-shared.dir/src/camera/v4l2/SDL_camera_v4l2.c.o
+[203/547] Building C object CMakeFiles/SDL3-shared.dir/src/core/linux/SDL_threadprio.c.o
+[204/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/linux/SDL_syshaptic.c.o
+[205/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_combined.c.o
+[206/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_8bitdo.c.o
+[207/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_luna.c.o
+[208/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_gamecube.c.o
 [209/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_flydigi.c.o
 [210/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_lg4ff.c.o
 [211/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_ps3.c.o
 [212/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_rumble.c.o
 [213/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_ps4.c.o
-[214/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_ps5.c.o
-[215/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_shield.c.o
-[216/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_stadia.c.o
-[217/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_sinput.c.o
+[214/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_gip.c.o
+[215/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_stadia.c.o
+[216/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_shield.c.o
+[217/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_ps5.c.o
 [218/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_steam_hori.c.o
-[219/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_steam_triton.c.o
-[220/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_switch2.c.o
-[221/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_gip.c.o
+[219/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_sinput.c.o
+[220/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_steam_triton.c.o
+[221/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_switch2.c.o
 [222/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_steamdeck.c.o
 [223/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_steam.c.o
 [224/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_xbox360.c.o
 [225/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_xbox360w.c.o
 [226/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_zuiki.c.o
-[227/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_wii.c.o
-[228/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_report_descriptor.c.o
-[229/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_xboxone.c.o
+[227/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_report_descriptor.c.o
+[228/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_xboxone.c.o
+[229/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_wii.c.o
 [230/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/hidapi/SDL_hidapihaptic.c.o
-[231/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_switch.c.o
-[232/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_sysmutex.c.o
-[233/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_syscond.c.o
-[234/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_systhread.c.o
-[235/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapijoystick.c.o
-[236/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_systls.c.o
+[231/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapijoystick.c.o
+[232/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_systhread.c.o
+[233/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_sysmutex.c.o
+[234/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_syscond.c.o
+[235/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_systls.c.o
+[236/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/hidapi/SDL_hidapi_switch.c.o
 [237/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_sysrwlock.c.o
-[238/547] Building C object CMakeFiles/SDL3-shared.dir/src/misc/unix/SDL_sysurl.c.o
-[239/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_syssem.c.o
-[240/547] Building C object CMakeFiles/SDL3-shared.dir/src/locale/unix/SDL_syslocale.c.o
-[241/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/hidapi/SDL_hidapihaptic_lg4ff.c.o
-[242/547] Building C object CMakeFiles/SDL3-shared.dir/src/storage/generic/SDL_genericstorage.c.o
-[243/547] Building C object CMakeFiles/SDL3-shared.dir/src/storage/steam/SDL_steamstorage.c.o
+[238/547] Building C object CMakeFiles/SDL3-shared.dir/src/thread/pthread/SDL_syssem.c.o
+[239/547] Building C object CMakeFiles/SDL3-shared.dir/src/misc/unix/SDL_sysurl.c.o
+[240/547] Building C object CMakeFiles/SDL3-shared.dir/src/haptic/hidapi/SDL_hidapihaptic_lg4ff.c.o
+[241/547] Building C object CMakeFiles/SDL3-shared.dir/src/locale/unix/SDL_syslocale.c.o
+[242/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/linux/SDL_sysjoystick.c.o
+[243/547] Building C object CMakeFiles/SDL3-shared.dir/src/power/linux/SDL_syspower.c.o
 [244/547] Building C object CMakeFiles/SDL3-shared.dir/src/filesystem/unix/SDL_sysfilesystem.c.o
-[245/547] Building C object CMakeFiles/SDL3-shared.dir/src/filesystem/posix/SDL_sysfsops.c.o
-[246/547] Building C object CMakeFiles/SDL3-shared.dir/src/power/linux/SDL_syspower.c.o
-[247/547] Building C object CMakeFiles/SDL3-shared.dir/src/time/unix/SDL_systime.c.o
-[248/547] Building C object CMakeFiles/SDL3-shared.dir/src/timer/unix/SDL_systimer.c.o
-[249/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_portaldialog.c.o
-[250/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/SDL_dialog.c.o
+[245/547] Building C object CMakeFiles/SDL3-shared.dir/src/storage/generic/SDL_genericstorage.c.o
+[246/547] Building C object CMakeFiles/SDL3-shared.dir/src/timer/unix/SDL_systimer.c.o
+[247/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/SDL_dialog.c.o
+[248/547] Building C object CMakeFiles/SDL3-shared.dir/src/storage/steam/SDL_steamstorage.c.o
+[249/547] Building C object CMakeFiles/SDL3-shared.dir/src/time/unix/SDL_systime.c.o
+[250/547] Building C object CMakeFiles/SDL3-shared.dir/src/filesystem/posix/SDL_sysfsops.c.o
 [251/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_unixdialog.c.o
-[252/547] Building C object CMakeFiles/SDL3-shared.dir/src/joystick/linux/SDL_sysjoystick.c.o
-[253/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/SDL_dialog_utils.c.o
+[252/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/SDL_dialog_utils.c.o
+[253/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_portaldialog.c.o
 [254/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_zenitymessagebox.c.o
-[255/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenevents.c.o
-[256/547] Building C object CMakeFiles/SDL3-shared.dir/src/process/SDL_process.c.o
-[257/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_zenitydialog.c.o
-[258/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenframebuffer.c.o
+[255/547] Building C object CMakeFiles/SDL3-shared.dir/src/process/SDL_process.c.o
+[256/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenframebuffer.c.o
+[257/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenevents.c.o
+[258/547] Building C object CMakeFiles/SDL3-shared.dir/src/dialog/unix/SDL_zenitydialog.c.o
 [259/547] Building C object CMakeFiles/SDL3-shared.dir/src/process/posix/SDL_posixprocess.c.o
 [260/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenopengles.c.o
 [261/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenvideo.c.o
-[262/547] Building C object CMakeFiles/SDL3-shared.dir/src/tray/SDL_tray_utils.c.o
+[262/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenvulkan.c.o
 [263/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenwindow.c.o
-[264/547] Building C object CMakeFiles/SDL3-shared.dir/src/sensor/dummy/SDL_dummysensor.c.o
-[265/547] Building C object CMakeFiles/SDL3-shared.dir/src/main/generic/SDL_sysmain_callbacks.c.o
-[266/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/offscreen/SDL_offscreenvulkan.c.o
+[264/547] Building C object CMakeFiles/SDL3-shared.dir/src/tray/SDL_tray_utils.c.o
+[265/547] Building C object CMakeFiles/SDL3-shared.dir/src/sensor/dummy/SDL_dummysensor.c.o
+[266/547] Building C object CMakeFiles/SDL3-shared.dir/src/main/generic/SDL_sysmain_callbacks.c.o
 [267/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_assert.c.o
-[268/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_compare.c.o
-[269/547] Linking C static library libSDL_uclibc.a
+[268/547] Linking C static library libSDL_uclibc.a
+[269/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_compare.c.o
 [270/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_crc32.c.o
-[271/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_font.c.o
-[272/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_harness.c.o
+[271/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_fuzzer.c.o
+[272/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_font.c.o
 [273/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_log.c.o
-[274/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_fuzzer.c.o
+[274/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_md5.c.o
 [275/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_memory.c.o
 [276/547] Generating audiofile.png
 [277/547] Generating gamepad_axis.png
-[278/547] Generating gamepad_axis_arrow.png
-[279/547] Generating gamepad_back.png
-[280/547] Generating gamepad_battery.png
-[281/547] Generating gamepad_battery_unknown.png
-[282/547] Generating gamepad_battery_wired.png
-[283/547] Generating gamepad_button.png
-[284/547] Generating gamepad_button_background.png
-[285/547] Generating gamepad_button_small.png
-[286/547] Generating gamepad_face_abxy.png
-[287/547] Generating gamepad_face_axby.png
-[288/547] Generating gamepad_face_bayx.png
-[289/547] Generating gamepad_face_sony.png
-[290/547] Generating gamepad_front.png
-[291/547] Generating gamepad_touchpad.png
-[292/547] Generating gamepad_wired.png
-[293/547] Generating gamepad_wireless.png
-[294/547] Generating glass.png
-[295/547] Generating icon.png
-[296/547] Generating icon2x.png
-[297/547] Generating logaudiodev.png
-[298/547] Generating moose.dat
-[299/547] Generating msdf_font.csv
-[300/547] Generating msdf_font.png
-[301/547] Generating physaudiodev.png
-[302/547] Generating sample.png
-[303/547] Generating sample.wav
-[304/547] Generating sdl-test_round.png
-[305/547] Generating soundboard.png
-[306/547] Generating soundboard_levels.png
-[307/547] Generating speaker.png
-[308/547] Generating sword.wav
-[309/547] Generating testyuv.png
-[310/547] Generating trashcan.png
-[311/547] Generating unifont-15.1.05.hex
-[312/547] Generating utf8.txt
-[313/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_md5.c.o
-[314/547] Building C object test/CMakeFiles/childprocess.dir/childprocess.c.o
+[278/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_harness.c.o
+[279/547] Generating gamepad_axis_arrow.png
+[280/547] Generating gamepad_back.png
+[281/547] Generating gamepad_battery.png
+[282/547] Generating gamepad_battery_unknown.png
+[283/547] Generating gamepad_battery_wired.png
+[284/547] Generating gamepad_button.png
+[285/547] Building C object test/CMakeFiles/childprocess.dir/childprocess.c.o
+[286/547] Generating gamepad_button_background.png
+[287/547] Generating gamepad_face_abxy.png
+[288/547] Generating gamepad_button_small.png
+[289/547] Generating gamepad_face_axby.png
+[290/547] Generating gamepad_face_bayx.png
+[291/547] Generating gamepad_face_sony.png
+[292/547] Generating gamepad_touchpad.png
+[293/547] Generating gamepad_front.png
+[294/547] Generating gamepad_wired.png
+[295/547] Generating gamepad_wireless.png
+[296/547] Generating glass.png
+[297/547] Generating icon.png
+[298/547] Generating icon2x.png
+[299/547] Generating logaudiodev.png
+[300/547] Generating moose.dat
+[301/547] Generating msdf_font.csv
+[302/547] Generating msdf_font.png
+[303/547] Generating physaudiodev.png
+[304/547] Generating sample.png
+[305/547] Generating sample.wav
+[306/547] Generating soundboard.png
+[307/547] Generating sdl-test_round.png
+[308/547] Generating soundboard_levels.png
+[309/547] Generating speaker.png
+[310/547] Generating sword.wav
+[311/547] Generating testyuv.png
+[312/547] Generating trashcan.png
+[313/547] Generating utf8.txt
+[314/547] Generating unifont-15.1.05.hex
 [315/547] Generating gamepad_axis.h
-[316/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_common.c.o
-[317/547] Generating gamepad_axis_arrow.h
+[316/547] Generating gamepad_axis_arrow.h
+[317/547] Generating gamepad_back.h
 [318/547] Generating gamepad_battery.h
-[319/547] Generating gamepad_back.h
-[320/547] Generating gamepad_button.h
-[321/547] Generating gamepad_button_small.h
-[322/547] Generating gamepad_battery_wired.h
-[323/547] Generating gamepad_button_background.h
-[324/547] Generating gamepad_face_abxy.h
+[319/547] Generating gamepad_battery_wired.h
+[320/547] Building C object CMakeFiles/SDL3_test.dir/src/test/SDL_test_common.c.o
+[321/547] Generating gamepad_button.h
+[322/547] Generating gamepad_button_small.h
+[323/547] Generating gamepad_face_abxy.h
+[324/547] Generating gamepad_button_background.h
 [325/547] Generating gamepad_face_axby.h
 [326/547] Generating gamepad_face_bayx.h
-[327/547] Linking C static library libSDL3_test.a
-[328/547] Generating gamepad_face_sony.h
-[329/547] Generating gamepad_wired.h
-[330/547] Generating gamepad_front.h
+[327/547] Generating gamepad_face_sony.h
+[328/547] Generating gamepad_front.h
+[329/547] Linking C static library libSDL3_test.a
+[330/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_auto.c.o
 [331/547] Generating gamepad_touchpad.h
-[332/547] Generating icon.h
-[333/547] Generating gamepad_wireless.h
-[334/547] Generating glass.h
-[335/547] Building C object test/CMakeFiles/sdltests_utils.dir/testutils.c.o
+[332/547] Generating gamepad_wireless.h
+[333/547] Generating gamepad_wired.h
+[334/547] Generating icon.h
+[335/547] Generating glass.h
 [336/547] Building C object test/CMakeFiles/testaudioinfo.dir/testaudioinfo.c.o
-[337/547] Building C object test/CMakeFiles/testsurround.dir/testsurround.c.o
-[338/547] Building C object test/CMakeFiles/testaudiorecording.dir/testaudiorecording.c.o
-[339/547] Building C object test/CMakeFiles/testatomic.dir/testatomic.c.o
-[340/547] Building C object test/CMakeFiles/checkkeys.dir/checkkeys.c.o
-[341/547] Building C object test/CMakeFiles/testintersections.dir/testintersections.c.o
+[337/547] Building C object test/CMakeFiles/sdltests_utils.dir/testutils.c.o
+[338/547] Building C object test/CMakeFiles/testsurround.dir/testsurround.c.o
+[339/547] Building C object test/CMakeFiles/checkkeys.dir/checkkeys.c.o
+[340/547] Building C object test/CMakeFiles/testaudiorecording.dir/testaudiorecording.c.o
+[341/547] Building C object test/CMakeFiles/testatomic.dir/testatomic.c.o
 [342/547] Building C object test/CMakeFiles/testdraw.dir/testdraw.c.o
 [343/547] Building C object test/CMakeFiles/testrelative.dir/testrelative.c.o
 [344/547] Building C object test/CMakeFiles/testhittesting.dir/testhittesting.c.o
-[345/547] Building C object test/CMakeFiles/testdropfile.dir/testdropfile.c.o
-[346/547] Building C object test/CMakeFiles/testdrawchessboard.dir/testdrawchessboard.c.o
-[347/547] Building C object test/CMakeFiles/testerror.dir/testerror.c.o
-[348/547] Building C object CMakeFiles/SDL3-shared.dir/src/video/SDL_blit_auto.c.o
-[349/547] Building C object test/CMakeFiles/testdlopennote.dir/testdlopennote.c.o
-[350/547] Building C object test/CMakeFiles/testfile.dir/testfile.c.o
-[351/547] Building C object test/CMakeFiles/testsymbols.dir/testsymbols.c.o
+[345/547] Building C object test/CMakeFiles/testdrawchessboard.dir/testdrawchessboard.c.o
+[346/547] Building C object test/CMakeFiles/testintersections.dir/testintersections.c.o
+[347/547] Building C object test/CMakeFiles/testdropfile.dir/testdropfile.c.o
+[348/547] Building C object test/CMakeFiles/testerror.dir/testerror.c.o
+[349/547] Building C object test/CMakeFiles/testsymbols.dir/testsymbols.c.o
+[350/547] Building C object test/CMakeFiles/testgeometry.dir/testgeometry.c.o
+[351/547] Building C object test/CMakeFiles/testdlopennote.dir/testdlopennote.c.o
 [352/547] Building C object test/CMakeFiles/testgl.dir/testgl.c.o
-[353/547] Building C object test/CMakeFiles/testgles.dir/testgles.c.o
-[354/547] Building C object test/CMakeFiles/testgeometry.dir/testgeometry.c.o
-[355/547] Building C object test/CMakeFiles/testgpu_simple_clear.dir/testgpu_simple_clear.c.o
-[356/547] Building C object test/CMakeFiles/testcolorspace.dir/testcolorspace.c.o
+[353/547] Building C object test/CMakeFiles/testfile.dir/testfile.c.o
+[354/547] Building C object test/CMakeFiles/testgles.dir/testgles.c.o
+[355/547] Building C object test/CMakeFiles/testcolorspace.dir/testcolorspace.c.o
+[356/547] Building C object test/CMakeFiles/testgpu_simple_clear.dir/testgpu_simple_clear.c.o
 [357/547] Building C object test/CMakeFiles/testhotplug.dir/testhotplug.c.o
-[358/547] Building C object test/CMakeFiles/testhaptic.dir/testhaptic.c.o
+[358/547] Building C object test/CMakeFiles/testpen.dir/testpen.c.o
 [359/547] Building C object test/CMakeFiles/testrumble.dir/testrumble.c.o
-[360/547] Building C object test/CMakeFiles/testpen.dir/testpen.c.o
-[361/547] Building C object test/CMakeFiles/testkeys.dir/testkeys.c.o
+[360/547] Building C object test/CMakeFiles/testhaptic.dir/testhaptic.c.o
+[361/547] Building C object test/CMakeFiles/testthread.dir/testthread.c.o
 [362/547] Building C object test/CMakeFiles/testloadso.dir/testloadso.c.o
-[363/547] Building C object test/CMakeFiles/testthread.dir/testthread.c.o
-[364/547] Building C object test/CMakeFiles/testlocale.dir/testlocale.c.o
+[363/547] Building C object test/CMakeFiles/testkeys.dir/testkeys.c.o
+[364/547] Building C object test/CMakeFiles/testgles2.dir/testgles2.c.o
 [365/547] Building C object test/CMakeFiles/testevdev.dir/testevdev.c.o
-[366/547] Building C object test/CMakeFiles/testrwlock.dir/testrwlock.c.o
-[367/547] Building C object test/CMakeFiles/testlock.dir/testlock.c.o
-[368/547] Building C object test/CMakeFiles/testgles2.dir/testgles2.c.o
-[369/547] Building C object test/CMakeFiles/testpower.dir/testpower.c.o
-[370/547] Building C object test/CMakeFiles/testmouse.dir/testmouse.c.o
-[371/547] Building C object test/CMakeFiles/testplatform.dir/testplatform.c.o
-[372/547] Building C object test/CMakeFiles/testrotate.dir/testrotate.c.o
-[373/547] Building C object test/CMakeFiles/testfilesystem.dir/testfilesystem.c.o
+[366/547] Building C object test/CMakeFiles/testlocale.dir/testlocale.c.o
+[367/547] Building C object test/CMakeFiles/testmouse.dir/testmouse.c.o
+[368/547] Building C object test/CMakeFiles/testpower.dir/testpower.c.o
+[369/547] Building C object test/CMakeFiles/testrwlock.dir/testrwlock.c.o
+[370/547] Building C object test/CMakeFiles/testlock.dir/testlock.c.o
+[371/547] Building C object test/CMakeFiles/testrotate.dir/testrotate.c.o
+[372/547] Building C object test/CMakeFiles/testfilesystem.dir/testfilesystem.c.o
+[373/547] Building C object test/CMakeFiles/testplatform.dir/testplatform.c.o
 [374/547] Building C object test/CMakeFiles/testsoftwaretransparent.dir/testsoftwaretransparent.c.o
 [375/547] Building C object test/CMakeFiles/testpalette.dir/testpalette.c.o
-[376/547] Building C object test/CMakeFiles/testsensor.dir/testsensor.c.o
-[377/547] Building C object test/CMakeFiles/testurl.dir/testurl.c.o
-[378/547] Building C object test/CMakeFiles/testsem.dir/testsem.c.o
-[379/547] Building C object test/CMakeFiles/testver.dir/testver.c.o
-[380/547] Building C object test/CMakeFiles/testtimer.dir/testtimer.c.o
-[381/547] Building C object test/CMakeFiles/testcamera.dir/testcamera.c.o
-[382/547] Building C object test/CMakeFiles/testwm.dir/testwm.c.o
-[383/547] Building C object test/CMakeFiles/torturethread.dir/torturethread.c.o
-[384/547] Building C object test/CMakeFiles/testdisplayinfo.dir/testdisplayinfo.c.o
-[385/547] Building C object test/CMakeFiles/testmessage.dir/testmessage.c.o
+[376/547] Building C object test/CMakeFiles/testtimer.dir/testtimer.c.o
+[377/547] Building C object test/CMakeFiles/testsensor.dir/testsensor.c.o
+[378/547] Building C object test/CMakeFiles/testurl.dir/testurl.c.o
+[379/547] Building C object test/CMakeFiles/testsem.dir/testsem.c.o
+[380/547] Building C object test/CMakeFiles/testver.dir/testver.c.o
+[381/547] Building C object test/CMakeFiles/testwm.dir/testwm.c.o
+[382/547] Building C object test/CMakeFiles/testmessage.dir/testmessage.c.o
+[383/547] Building C object test/CMakeFiles/testcamera.dir/testcamera.c.o
+[384/547] Building C object test/CMakeFiles/torturethread.dir/torturethread.c.o
+[385/547] Building C object test/CMakeFiles/testdisplayinfo.dir/testdisplayinfo.c.o
 [386/547] Building C object test/CMakeFiles/testbounds.dir/testbounds.c.o
 [387/547] Building C object test/CMakeFiles/testcustomcursor.dir/testcustomcursor.c.o
 [388/547] Building C object test/CMakeFiles/testoffscreen.dir/testoffscreen.c.o
-[389/547] Building C object test/CMakeFiles/testpopup.dir/testpopup.c.o
-[390/547] Building C object test/CMakeFiles/testtime.dir/testtime.c.o
-[391/547] Building C object test/CMakeFiles/testdialog.dir/testdialog.c.o
-[392/547] Building C object test/CMakeFiles/loopwave.dir/loopwave.c.o
+[389/547] Building C object test/CMakeFiles/testdialog.dir/testdialog.c.o
+[390/547] Building C object test/CMakeFiles/testpopup.dir/testpopup.c.o
+[391/547] Building C object test/CMakeFiles/testtime.dir/testtime.c.o
+[392/547] Building C object test/CMakeFiles/testmanymouse.dir/testmanymouse.c.o
 [393/547] Building C object test/CMakeFiles/testmodal.dir/testmodal.c.o
 [394/547] Building C object test/CMakeFiles/testresample.dir/testresample.c.o
-[395/547] Building C object test/CMakeFiles/testmanymouse.dir/testmanymouse.c.o
+[395/547] Building C object test/CMakeFiles/loopwave.dir/loopwave.c.o
 [396/547] Building C object test/CMakeFiles/testvulkan.dir/testvulkan.c.o
-[397/547] Building C object test/CMakeFiles/testautomation.dir/testautomation.c.o
-[398/547] Building C object test/CMakeFiles/testqsort.dir/testqsort.c.o
+[397/547] Building C object test/CMakeFiles/testaudiostreamdynamicresample.dir/testaudiostreamdynamicresample.c.o
+[398/547] Building C object test/CMakeFiles/testautomation.dir/testautomation.c.o
 [399/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_clipboard.c.o
-[400/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_blit.c.o
-[401/547] Building C object test/CMakeFiles/testaudiostreamdynamicresample.dir/testaudiostreamdynamicresample.c.o
+[400/547] Building C object test/CMakeFiles/testqsort.dir/testqsort.c.o
+[401/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_blit.c.o
 [402/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_events.c.o
 [403/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_guid.c.o
-[404/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_images.c.o
-[405/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_hints.c.o
+[404/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_hints.c.o
+[405/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_images.c.o
 [406/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_audio.c.o
 [407/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_joystick.c.o
-[408/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_iostream.c.o
-[409/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_keyboard.c.o
-[410/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_main.c.o
-[411/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_log.c.o
-[412/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_platform.c.o
-[413/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_mouse.c.o
-[414/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_properties.c.o
-[415/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_pixels.c.o
-[416/547] Building C object CMakeFiles/SDL3-shared.dir/src/gpu/vulkan/SDL_gpu_vulkan.c.o
-[417/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_intrinsics.c.o
+[408/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_keyboard.c.o
+[409/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_iostream.c.o
+[410/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_log.c.o
+[411/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_main.c.o
+[412/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_mouse.c.o
+[413/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_platform.c.o
+[414/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_pixels.c.o
+[415/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_properties.c.o
+[416/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_render.c.o
+[417/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_rect.c.o
 [418/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_sdltest.c.o
-[419/547] Linking C shared library libSDL3.so.0.4.2
-[420/547] Creating library symlink libSDL3.so.0 libSDL3.so
-[421/547] Linking C executable test/childprocess
-[422/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_subsystems.c.o
-[423/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_stdlib.c.o
-[424/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_time.c.o
-[425/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_render.c.o
-[426/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_timer.c.o
-[427/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_math.c.o
+[419/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_subsystems.c.o
+[420/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_math.c.o
+[421/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_intrinsics.c.o
+[422/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_time.c.o
+[423/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_timer.c.o
+[424/547] Building C object test/CMakeFiles/testmultiaudio.dir/testmultiaudio.c.o
+[425/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_stdlib.c.o
+[426/547] Building C object test/CMakeFiles/testnative.dir/testnativex11.c.o
+[427/547] Building C object test/CMakeFiles/testnative.dir/testnative.c.o
 [428/547] Building C object test/CMakeFiles/testaudiohotplug.dir/testaudiohotplug.c.o
-[429/547] Building C object test/CMakeFiles/testmultiaudio.dir/testmultiaudio.c.o
-[430/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_rect.c.o
-[431/547] Building C object test/CMakeFiles/testnative.dir/testnativex11.c.o
-[432/547] Building C object test/CMakeFiles/testnative.dir/testnative.c.o
-[433/547] Building C object test/CMakeFiles/testasyncio.dir/testasyncio.c.o
-[434/547] Building C object test/CMakeFiles/testiconv.dir/testiconv.c.o
-[435/547] Building C object test/CMakeFiles/testgpurender_msdf.dir/testgpurender_msdf.c.o
-[436/547] Building C object test/CMakeFiles/testgpurender_effects.dir/testgpurender_effects.c.o
-[437/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_surface.c.o
-[438/547] Building C object test/CMakeFiles/testaudio.dir/testaudio.c.o
-[439/547] Building C object test/CMakeFiles/testrendertarget.dir/testrendertarget.c.o
-[440/547] Building C object test/CMakeFiles/testoverlay.dir/testoverlay.c.o
-[441/547] Building C object test/CMakeFiles/testscale.dir/testscale.c.o
-[442/547] Building C object test/CMakeFiles/testshader.dir/testshader.c.o
-[443/547] Building C object test/CMakeFiles/testime.dir/testime.c.o
-[444/547] Building C object test/CMakeFiles/testviewport.dir/testviewport.c.o
-[445/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_video.c.o
-[446/547] Building C object test/CMakeFiles/testrendercopyex.dir/testrendercopyex.c.o
-[447/547] Building C object test/CMakeFiles/testsprite.dir/testsprite.c.o
+[429/547] Building C object test/CMakeFiles/testasyncio.dir/testasyncio.c.o
+[430/547] Building C object test/CMakeFiles/testgpurender_msdf.dir/testgpurender_msdf.c.o
+[431/547] Building C object test/CMakeFiles/testgpurender_effects.dir/testgpurender_effects.c.o
+[432/547] Building C object test/CMakeFiles/testiconv.dir/testiconv.c.o
+[433/547] Building C object test/CMakeFiles/testaudio.dir/testaudio.c.o
+[434/547] Building C object test/CMakeFiles/testoverlay.dir/testoverlay.c.o
+[435/547] Building C object test/CMakeFiles/testrendertarget.dir/testrendertarget.c.o
+[436/547] Building C object CMakeFiles/SDL3-shared.dir/src/gpu/vulkan/SDL_gpu_vulkan.c.o
+[437/547] Building C object test/CMakeFiles/testscale.dir/testscale.c.o
+[438/547] Building C object test/CMakeFiles/testshader.dir/testshader.c.o
+[439/547] Linking C shared library libSDL3.so.0.4.2
+[440/547] Creating library symlink libSDL3.so.0 libSDL3.so
+[441/547] Building C object test/CMakeFiles/testviewport.dir/testviewport.c.o
+[442/547] Linking C executable test/childprocess
+[443/547] Building C object test/CMakeFiles/testsprite.dir/testsprite.c.o
+[444/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_video.c.o
+[445/547] Building C object test/CMakeFiles/testrendercopyex.dir/testrendercopyex.c.o
+[446/547] Building C object test/CMakeFiles/testime.dir/testime.c.o
+[447/547] Building C object test/CMakeFiles/testautomation.dir/testautomation_surface.c.o
 [448/547] Building C object test/CMakeFiles/testtray.dir/testtray.c.o
-[449/547] Building C object test/CMakeFiles/testprocess.dir/testprocess.c.o
-[450/547] Building C object test/CMakeFiles/testyuv.dir/testyuv.c.o
-[451/547] Building C object test/CMakeFiles/testspriteminimal.dir/testspriteminimal.c.o
-[452/547] Building C object test/CMakeFiles/testyuv.dir/testyuv_cvt.c.o
-[453/547] Building C object test/CMakeFiles/testspritesurface.dir/testspritesurface.c.o
-[454/547] Linking C executable test/checkkeys
-[455/547] Building C object test/CMakeFiles/testclipboard.dir/testclipboard.c.o
-[456/547] Building C object test/CMakeFiles/testgpu_spinning_cube.dir/testgpu_spinning_cube.c.o
-[457/547] Linking C executable test/loopwave
+[449/547] Building C object test/CMakeFiles/testyuv.dir/testyuv.c.o
+[450/547] Building C object test/CMakeFiles/testyuv.dir/testyuv_cvt.c.o
+[451/547] Building C object test/CMakeFiles/testprocess.dir/testprocess.c.o
+[452/547] Building C object test/CMakeFiles/testspriteminimal.dir/testspriteminimal.c.o
+[453/547] Building C object test/CMakeFiles/testclipboard.dir/testclipboard.c.o
+[454/547] Building C object test/CMakeFiles/testspritesurface.dir/testspritesurface.c.o
+[455/547] Linking C executable test/checkkeys
+[456/547] Linking C executable test/loopwave
+[457/547] Building C object test/CMakeFiles/testshape.dir/testshape.c.o
 [458/547] Linking C executable test/testsurround
-[459/547] Building C object test/CMakeFiles/testshape.dir/testshape.c.o
+[459/547] Linking C executable test/testresample
 [460/547] Linking C executable test/testaudioinfo
-[461/547] Linking C executable test/testresample
-[462/547] Linking C executable test/testaudiostreamdynamicresample
-[463/547] Linking C executable test/testmultiaudio
-[464/547] Linking C executable test/testautomation
-[465/547] Linking C executable test/testaudiohotplug
-[466/547] Linking C executable test/testaudiorecording
-[467/547] Linking C executable test/testhittesting
+[461/547] Linking C executable test/testaudiostreamdynamicresample
+[462/547] Building C object test/CMakeFiles/testgpu_spinning_cube.dir/testgpu_spinning_cube.c.o
+[463/547] Linking C executable test/testautomation
+[464/547] Linking C executable test/testaudiohotplug
+[465/547] Linking C executable test/testmultiaudio
+[466/547] Linking C executable test/testintersections
+[467/547] Linking C executable test/testaudiorecording
 [468/547] Linking C executable test/testatomic
-[469/547] Linking C executable test/testintersections
-[470/547] Linking C executable test/testrelative
-[471/547] Linking C executable test/testdraw
-[472/547] Linking C executable test/testdropfile
-[473/547] Linking C executable test/testdrawchessboard
+[469/547] Linking C executable test/testrelative
+[470/547] Linking C executable test/testdraw
+[471/547] Linking C executable test/testhittesting
+[472/547] Linking C executable test/testdrawchessboard
+[473/547] Linking C executable test/testdropfile
 [474/547] Linking C executable test/testerror
-[475/547] Linking C executable test/testsymbols
-[476/547] Linking C executable test/testevdev
-[477/547] Linking C executable test/testnative
-[478/547] Linking C executable test/testasyncio
-[479/547] Linking C executable test/testaudio
-[480/547] Linking C executable test/testcolorspace
-[481/547] Linking C executable test/testfile
-[482/547] Linking C executable test/testdlopennote
-[483/547] Linking C executable test/testgl
-[484/547] Linking C executable test/testgeometry
-[485/547] Linking C executable test/testgpu_simple_clear
-[486/547] Building C object test/CMakeFiles/testcontroller.dir/testcontroller.c.o
-[487/547] Linking C executable test/testgpu_spinning_cube
-[488/547] Linking C executable test/testgles
-[489/547] Linking C executable test/testgpurender_effects
+[475/547] Linking C executable test/testnative
+[476/547] Linking C executable test/testasyncio
+[477/547] Linking C executable test/testsymbols
+[478/547] Linking C executable test/testevdev
+[479/547] Linking C executable test/testcolorspace
+[480/547] Linking C executable test/testaudio
+[481/547] Building C object test/CMakeFiles/testcontroller.dir/testcontroller.c.o
+[482/547] Linking C executable test/testfile
+[483/547] Linking C executable test/testdlopennote
+[484/547] Linking C executable test/testgles
+[485/547] Linking C executable test/testgl
+[486/547] Linking C executable test/testgeometry
+[487/547] Linking C executable test/testgpu_simple_clear
+[488/547] Linking C executable test/testgpurender_effects
+[489/547] Linking C executable test/testgpu_spinning_cube
 [490/547] Linking C executable test/testgpurender_msdf
-[491/547] Linking C executable test/testhotplug
+[491/547] Linking C executable test/testhaptic
 [492/547] Linking C executable test/testgles2
-[493/547] Linking C executable test/testhaptic
-[494/547] Linking C executable test/testrumble
-[495/547] Linking C executable test/testiconv
-[496/547] Linking C executable test/testpen
-[497/547] Linking C executable test/testkeys
-[498/547] Linking C executable test/testthread
-[499/547] Linking C executable test/testime
-[500/547] Linking C executable test/testlocale
-[501/547] Linking C executable test/testloadso
-[502/547] Linking C executable test/testlock
-[503/547] Linking C executable test/testrwlock
+[493/547] Linking C executable test/testrumble
+[494/547] Linking C executable test/testhotplug
+[495/547] Linking C executable test/testpen
+[496/547] Linking C executable test/testiconv
+[497/547] Linking C executable test/testthread
+[498/547] Linking C executable test/testime
+[499/547] Linking C executable test/testkeys
+[500/547] Linking C executable test/testloadso
+[501/547] Linking C executable test/testlocale
+[502/547] Linking C executable test/testrwlock
+[503/547] Linking C executable test/testlock
 [504/547] Linking C executable test/testmouse
 [505/547] Linking C executable test/testoverlay
-[506/547] Linking C executable test/testplatform
-[507/547] Linking C executable test/testpower
-[508/547] Linking C executable test/testrendertarget
-[509/547] Linking C executable test/testfilesystem
-[510/547] Linking C executable test/testrotate
-[511/547] Linking C executable test/testscale
-[512/547] Linking C executable test/testshape
-[513/547] Linking C executable test/testsem
-[514/547] Linking C executable test/testshader
-[515/547] Linking C executable test/testsensor
-[516/547] Linking C executable test/testsoftwaretransparent
-[517/547] Linking C executable test/testspriteminimal
-[518/547] Linking C executable test/testsprite
-[519/547] Linking C executable test/testspritesurface
-[520/547] Linking C executable test/testtimer
-[521/547] Linking C executable test/testpalette
-[522/547] Linking C executable test/testcamera
-[523/547] Linking C executable test/testurl
+[506/547] Linking C executable test/testfilesystem
+[507/547] Linking C executable test/testplatform
+[508/547] Linking C executable test/testpower
+[509/547] Linking C executable test/testrendertarget
+[510/547] Linking C executable test/testscale
+[511/547] Linking C executable test/testshader
+[512/547] Linking C executable test/testrotate
+[513/547] Linking C executable test/testsensor
+[514/547] Linking C executable test/testshape
+[515/547] Linking C executable test/testsem
+[516/547] Linking C executable test/testsprite
+[517/547] Linking C executable test/testsoftwaretransparent
+[518/547] Linking C executable test/testspritesurface
+[519/547] Linking C executable test/testspriteminimal
+[520/547] Linking C executable test/testpalette
+[521/547] Linking C executable test/testurl
+[522/547] Linking C executable test/testtimer
+[523/547] Linking C executable test/testclipboard
 [524/547] Linking C executable test/testver
-[525/547] Linking C executable test/testclipboard
-[526/547] Linking C executable test/testwm
-[527/547] Linking C executable test/testyuv
-[528/547] Linking C executable test/testviewport
-[529/547] Linking C executable test/testdisplayinfo
-[530/547] Linking C executable test/torturethread
+[525/547] Linking C executable test/testviewport
+[526/547] Linking C executable test/testcamera
+[527/547] Linking C executable test/testwm
+[528/547] Linking C executable test/testrendercopyex
+[529/547] Linking C executable test/testyuv
+[530/547] Linking C executable test/testdisplayinfo
 [531/547] Linking C executable test/testmessage
-[532/547] Linking C executable test/testrendercopyex
-[533/547] Linking C executable test/testqsort
-[534/547] Linking C executable test/testcustomcursor
-[535/547] Linking C executable test/testoffscreen
-[536/547] Linking C executable test/testbounds
-[537/547] Linking C executable test/testvulkan
-[538/547] Linking C executable test/testpopup
+[532/547] Linking C executable test/torturethread
+[533/547] Linking C executable test/testbounds
+[534/547] Linking C executable test/testvulkan
+[535/547] Linking C executable test/testqsort
+[536/547] Linking C executable test/testpopup
+[537/547] Linking C executable test/testcustomcursor
+[538/547] Linking C executable test/testoffscreen
 [539/547] Linking C executable test/testdialog
 [540/547] Linking C executable test/testmanymouse
-[541/547] Linking C executable test/testtime
-[542/547] Linking C executable test/testmodal
+[541/547] Linking C executable test/testmodal
+[542/547] Linking C executable test/testtime
 [543/547] Linking C executable test/testprocess
 [544/547] Linking C executable test/testtray
 [545/547] Building C object test/CMakeFiles/testcontroller.dir/gamepadutils.c.o
@@ -1403,14 +1403,14 @@ go: downloading github.com/sixnineone/meui v0.5.24
 go: downloading github.com/ebitengine/purego v0.11.1
 go: downloading github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
 go: downloading github.com/sixnineone/meui-sdl v0.1.5
-go: downloading github.com/sixnineone/meui-shaders v0.1.3
+go: downloading github.com/sixnineone/meui-shaders v0.4.1
 go: downloading golang.org/x/image v0.41.0
 go: downloading github.com/llgcode/draw2d v0.0.0-20260213073409-1c39bbefe083
 go: downloading github.com/go-text/typesetting v0.3.5
 === RUN   TestOffscreenClear
     offscreen_test.go:15: driver=vulkan
---- PASS: TestOffscreenClear (6.85s)
+--- PASS: TestOffscreenClear (3.85s)
 PASS
-ok  	github.com/sixnineone/meui-render-sdlgpu	6.924s
+ok  	github.com/sixnineone/meui-render-sdlgpu	3.896s
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/canvas-demo	[no test files]
 ?   	github.com/sixnineone/meui-render-sdlgpu/cmd/sdlgpu-demo	[no test files]

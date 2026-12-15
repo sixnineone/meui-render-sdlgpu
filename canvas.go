@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"os"
+	"sort"
 	"sync/atomic"
 	"time"
 	"unsafe"
@@ -34,6 +36,15 @@ type Renderer struct {
 	clear [4]float32
 	cmds  []frameCmd
 
+	// Path-clip planes (sdf8): registered into clipTable as clips are
+	// established during recording; each SDF quad stamps its
+	// (base,count) range. Table resets per Present; the shader caps
+	// at 24 planes total.
+	clipTable      [][3]float32
+	clipBase       int
+	clipCount      int
+	clipPlanesLive bool
+
 	m         graphics.Matrix
 	clip      graphics.Rect
 	hasClip   bool
@@ -42,10 +53,12 @@ type Renderer struct {
 }
 
 type savedState struct {
-	m       graphics.Matrix
-	clip    graphics.Rect
-	hasClip bool
-	depth   int
+	m         graphics.Matrix
+	clip      graphics.Rect
+	hasClip   bool
+	depth     int
+	clipBase  int
+	clipCount int
 }
 
 type cmdKind uint8
@@ -63,6 +76,9 @@ type frameCmd struct {
 	radius float32
 	color  [4]float32
 	tex    *Texture
+	// Clip state stamped at record time (device space).
+	clipMinX, clipMinY, clipMaxX, clipMaxY float32
+	clipBase, clipCount                    int
 }
 
 // NewRenderer creates the device, claims the window and builds the three
@@ -185,7 +201,7 @@ func (r *Renderer) Clear(col uint32) {
 func (r *Renderer) ClearWithViewport(col uint32, x, y, w, h int32) { r.Clear(col) }
 
 func (r *Renderer) Save() int {
-	r.saveStack = append(r.saveStack, savedState{m: r.m, clip: r.clip, hasClip: r.hasClip, depth: r.clipDepth})
+	r.saveStack = append(r.saveStack, savedState{m: r.m, clip: r.clip, hasClip: r.hasClip, depth: r.clipDepth, clipBase: r.clipBase, clipCount: r.clipCount})
 	r.clipDepth++
 	return len(r.saveStack)
 }
@@ -196,6 +212,7 @@ func (r *Renderer) Restore() {
 	s := r.saveStack[len(r.saveStack)-1]
 	r.saveStack = r.saveStack[:len(r.saveStack)-1]
 	r.m, r.clip, r.hasClip, r.clipDepth = s.m, s.clip, s.hasClip, s.depth
+	r.clipBase, r.clipCount = s.clipBase, s.clipCount
 }
 func (r *Renderer) RestoreToCount(n int) {
 	for len(r.saveStack) > n {
@@ -239,9 +256,168 @@ func (r *Renderer) ClipRect(rect graphics.Rect) {
 	}
 	r.clip = intersect(r.clip, c)
 }
-func (r *Renderer) ClipPath(path *graphics.Path) bool { return false }
-func (r *Renderer) ResetClip()                        { r.hasClip = false }
-func (r *Renderer) ClipDepth() int                    { return r.clipDepth }
+
+// ClipPath establishes a convex path clip as half-planes for the sdf8
+// fragment shader (RENDER-4): the path is flattened in device space,
+// hull-reduced, and its edge planes registered into clipTable; SDF
+// quads recorded afterwards stamp the (base,count) range. fragPos in
+// the shader is (x, H-y) (bottom-up), so planes are built in that
+// space. Non-convex paths clip to their convex hull (superset edges
+// are nudged outward by hull slack via the hull of the flattened
+// curve — matching the GL backend's convention). Returns false for
+// degenerate or >24-plane clips (caller falls back to no path clip).
+func (r *Renderer) ClipPath(path *graphics.Path) bool {
+	if path == nil {
+		return false
+	}
+	pts := flattenPathDevice(path, r.transformPt)
+	if len(pts) < 3 {
+		return false
+	}
+	// To fragPos space (y-up): shader tests dot(n, fragPos)+d >= 0.
+	H := r.height
+	for i := range pts {
+		pts[i].Y = H - pts[i].Y
+	}
+	planes := convexPlanes(pts, 24)
+	if planes == nil {
+		return false
+	}
+	if len(r.clipTable)+len(planes) > 24 {
+		return false // shader plane budget for the whole frame
+	}
+	r.clipBase = len(r.clipTable)
+	r.clipCount = len(planes)
+	r.clipTable = append(r.clipTable, planes...)
+	r.clipPlanesLive = true
+	return true
+}
+
+// flattenPathDevice flattens seam path ops to device-space points
+// (transform applied per point; curves subdivided adaptively-ish
+// with fixed 24 steps per curve — clip accuracy only).
+func flattenPathDevice(path *graphics.Path, tf func(x, y float32) (float32, float32)) []graphics.Point {
+	var pts []graphics.Point
+	var cur graphics.Point
+	emit := func(x, y float32) {
+		dx, dy := tf(x, y)
+		pts = append(pts, graphics.Point{X: dx, Y: dy})
+	}
+	for _, op := range path.Ops() {
+		switch op.Kind {
+		case graphics.PathMoveTo:
+			emit(op.P0.X, op.P0.Y)
+			cur = op.P0
+		case graphics.PathLineTo:
+			emit(op.P0.X, op.P0.Y)
+			cur = op.P0
+		case graphics.PathQuadTo:
+			for s := 1; s <= 24; s++ {
+				t := float32(s) / 24
+				mt := 1 - t
+				emit(mt*mt*cur.X+2*mt*t*op.P0.X+t*t*op.P1.X,
+					mt*mt*cur.Y+2*mt*t*op.P0.Y+t*t*op.P1.Y)
+			}
+			cur = op.P1
+		case graphics.PathCubicTo:
+			for s := 1; s <= 24; s++ {
+				t := float32(s) / 24
+				mt := 1 - t
+				emit(mt*mt*mt*cur.X+3*mt*mt*t*op.P0.X+3*mt*t*t*op.P1.X+t*t*t*op.P2.X,
+					mt*mt*mt*cur.Y+3*mt*mt*t*op.P0.Y+3*mt*t*t*op.P1.Y+t*t*t*op.P2.Y)
+			}
+			cur = op.P2
+		case graphics.PathClose:
+			if len(pts) > 0 {
+				pts = append(pts, pts[0])
+			}
+		}
+	}
+	return pts
+}
+
+// convexPlanes returns inward half-planes (nx,ny,d) for the convex
+// hull of pts (already in shader fragPos space), or nil when the
+// hull is degenerate or exceeds maxPlanes.
+func convexPlanes(pts []graphics.Point, maxPlanes int) [][3]float32 {
+	hull := monotoneHull(pts)
+	if len(hull) < 3 || len(hull) > maxPlanes {
+		return nil
+	}
+	// Hull from monotone chain is CCW (or CW if input flipped);
+	// compute signed area to orient normals inward.
+	var area float64
+	for i := range hull {
+		j := (i + 1) % len(hull)
+		area += float64(hull[i].X)*float64(hull[j].Y) - float64(hull[j].X)*float64(hull[i].Y)
+	}
+	if area == 0 {
+		return nil
+	}
+	ccw := area > 0
+	planes := make([][3]float32, 0, len(hull))
+	for i := range hull {
+		a := hull[i]
+		b := hull[(i+1)%len(hull)]
+		dx, dy := b.X-a.X, b.Y-a.Y
+		l := float32(math.Hypot(float64(dx), float64(dy)))
+		if l < 1e-6 {
+			continue
+		}
+		var nx, ny float32
+		if ccw {
+			nx, ny = -dy/l, dx/l
+		} else {
+			nx, ny = dy/l, -dx/l
+		}
+		planes = append(planes, [3]float32{nx, ny, -(nx*a.X + ny*a.Y)})
+	}
+	if len(planes) < 3 {
+		return nil
+	}
+	return planes
+}
+
+// monotoneHull is Andrew's monotone chain over pts (any winding),
+// returning hull points without the duplicated endpoint.
+func monotoneHull(pts []graphics.Point) []graphics.Point {
+	if len(pts) < 3 {
+		return nil
+	}
+	sorted := make([]graphics.Point, len(pts))
+	copy(sorted, pts)
+	sort.Slice(sorted, func(i, j int) bool {
+		if sorted[i].X != sorted[j].X {
+			return sorted[i].X < sorted[j].X
+		}
+		return sorted[i].Y < sorted[j].Y
+	})
+	cross := func(o, a, b graphics.Point) float64 {
+		return float64(a.X-o.X)*float64(b.Y-o.Y) - float64(a.Y-o.Y)*float64(b.X-o.X)
+	}
+	lower := make([]graphics.Point, 0, len(sorted))
+	for _, p := range sorted {
+		for len(lower) >= 2 && cross(lower[len(lower)-2], lower[len(lower)-1], p) <= 0 {
+			lower = lower[:len(lower)-1]
+		}
+		lower = append(lower, p)
+	}
+	upper := make([]graphics.Point, 0, len(sorted))
+	for i := len(sorted) - 1; i >= 0; i-- {
+		p := sorted[i]
+		for len(upper) >= 2 && cross(upper[len(upper)-2], upper[len(upper)-1], p) <= 0 {
+			upper = upper[:len(upper)-1]
+		}
+		upper = append(upper, p)
+	}
+	// Concatenate without endpoints (repeated).
+	return append(lower[:len(lower)-1], upper[:len(upper)-1]...)
+}
+func (r *Renderer) ResetClip() {
+	r.hasClip = false
+	r.clipBase, r.clipCount = 0, 0
+}
+func (r *Renderer) ClipDepth() int { return r.clipDepth }
 func (r *Renderer) ClipBounds() graphics.Rect {
 	if r.hasClip {
 		return r.clip
@@ -278,7 +454,15 @@ func (r *Renderer) addSDF(x, y, w, h, radius float32, p *graphics.Paint) {
 		return
 	}
 	x, y, w, h = r.TransformRect(x, y, w, h)
-	r.cmds = append(r.cmds, frameCmd{kind: cmdSDF, x: x, y: y, w: w, h: h, radius: radius, color: paintRGBA(p)})
+	cmd := frameCmd{kind: cmdSDF, x: x, y: y, w: w, h: h, radius: radius, color: paintRGBA(p),
+		clipBase: r.clipBase, clipCount: r.clipCount}
+	if r.hasClip {
+		cmd.clipMinX, cmd.clipMinY = r.clip.X, r.clip.Y
+		cmd.clipMaxX, cmd.clipMaxY = r.clip.X+r.clip.Width, r.clip.Y+r.clip.Height
+	} else {
+		cmd.clipMaxX, cmd.clipMaxY = r.width, r.height
+	}
+	r.cmds = append(r.cmds, cmd)
 }
 
 func (r *Renderer) DrawRect(x, y, w, h float32, p *graphics.Paint) { r.addRect(x, y, w, h, p) }
@@ -372,9 +556,9 @@ func (r *Renderer) RenderOffscreen(width, height int, draw func(*graphics.Canvas
 		rectVS: r.rectVS, rectFS: r.rectFS,
 		sdfVS: r.sdfVS, sdfFS: r.sdfFS,
 		textVS: r.textVS, textFS: r.textFS,
-		sampler: r.sampler,
-		clear:   [4]float32{0, 0, 0, 0},
-		m:       graphics.NewMatrix(),
+		sampler: r.sampler, whiteTex: r.whiteTex,
+		clear: [4]float32{0, 0, 0, 0},
+		m:     graphics.NewMatrix(),
 	}
 	if draw != nil {
 		draw(graphics.NewCanvas(sub))
@@ -585,6 +769,15 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 				// clipPlanes/colourMatrix zero-initialised.
 				fu := make([]float32, 120)
 				fu[0], fu[1] = float32(sw), float32(sh)
+				if len(r.clipTable) > 0 {
+					fu[2] = 1 // clipEnabled: rect test + plane loop in shader
+					for i, pl := range r.clipTable {
+						if i >= 24 {
+							break
+						}
+						fu[4+i*4], fu[5+i*4], fu[6+i*4] = pl[0], pl[1], pl[2]
+					}
+				}
 				sdlPushGPUFragmentUniformData(cmd, 0, unsafe.Pointer(&fu[0]), uint32(len(fu)*4))
 				if r.whiteTex != nil {
 					for unit := 0; unit < 8; unit++ {
@@ -655,6 +848,9 @@ func (r *Renderer) presentInto(cmd unsafe.Pointer, target *colorTarget, sw, sh u
 		}
 	}
 	r.cmds = r.cmds[:0]
+	r.clipTable = r.clipTable[:0]
+	r.clipBase, r.clipCount = 0, 0
+	r.clipPlanesLive = false
 	return nil
 }
 
@@ -683,8 +879,8 @@ func sdfAppendQuad(v []float32, c *frameCmd, sw, sh float32) []float32 {
 		// corner-centred quad drew every SDF shape shifted by
 		// (-w/2,-h/2) — invisible in un-checked demos.
 		v = append(v, c.x+c.w/2+lx*hw, c.y+c.h/2+ly*hh, lx, ly, hw, hh, c.radius, 0, 0,
-			c.color[0], c.color[1], c.color[2], c.color[3], 0, 0, c.w, c.h,
-			0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+			c.color[0], c.color[1], c.color[2], c.color[3], c.clipMinX, c.clipMinY, c.clipMaxX, c.clipMaxY,
+			0, 0, 0, 0, 1, float32(c.clipBase), float32(c.clipCount), 0, 0, 0, 0, 0, 0, 0, 0)
 	}
 	put(-1, -1)
 	put(1, -1)
@@ -756,7 +952,11 @@ func paintRGBA(p *graphics.Paint) [4]float32 {
 	if p.GlobalAlpha() >= 0 {
 		a = p.GlobalAlpha()
 	}
-	return colorToRGBA(p.Color(), a)
+	// Colour-matrix filters (RENDER-3): FilteredColor applies the
+	// matrix to the base colour CPU-side, exact for solid paints
+	// (the GL backend does the same at its mgPaint seam). Image/text
+	// channel mixing needs the shader matrix; shapes are exact here.
+	return colorToRGBA(p.FilteredColor(), a)
 }
 func intersect(a, b graphics.Rect) graphics.Rect {
 	x := maxf(a.X, b.X)
