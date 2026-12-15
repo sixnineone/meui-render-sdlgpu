@@ -7,7 +7,7 @@ require (
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
 	github.com/sixnineone/meui v0.9.39
 	github.com/sixnineone/meui-sdl v0.1.5
-	github.com/sixnineone/meui-shaders v0.4.1
+	github.com/sixnineone/meui-shaders v0.4.5
 	golang.org/x/image v0.41.0
 )
 
